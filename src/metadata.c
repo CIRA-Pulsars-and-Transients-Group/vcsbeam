@@ -202,14 +202,12 @@ void vmBindObsData(
     vm->coarse_chan_idxs_to_process = (int *)malloc( vm->num_coarse_chans_to_process * sizeof(int) );
     vm->cal_coarse_chan_idxs_to_process = (int *)malloc( vm->num_coarse_chans_to_process * sizeof(int) );
 
-    int g;
-    for (g = 0; g < vm->num_gps_seconds_to_process; g++)
+    for (int g = 0; g < vm->num_gps_seconds_to_process; g++)
     {
         vm->gps_seconds_to_process[g] = g + first_gps_second;
     }
 
-    int c;
-    for (c = 0; c < num_coarse_chans_to_process; c++)
+    for (int c = 0; c < num_coarse_chans_to_process; c++)
     {
         vm->coarse_chan_idxs_to_process[c] = c + first_coarse_chan_idx;
         vm->cal_coarse_chan_idxs_to_process[c] = c + first_coarse_chan_idx;
@@ -354,8 +352,7 @@ void vmReadCalibration( vcsbeam_context *vm )
  */
 Antenna *find_antenna_by_name( MetafitsMetadata *obs_metadata, char *tile_name )
 {
-    int i;
-    for (i = 0; i < (int)(obs_metadata->num_ants); i++)
+    for (int i = 0; i < (int)(obs_metadata->num_ants); i++)
     {
         if (strcmp( tile_name, obs_metadata->antennas[i].tile_name ) == 0)
             return &(obs_metadata->antennas[i]);
@@ -1176,8 +1173,7 @@ void vmCreateCudaStreams( vcsbeam_context *vm )
 {
     vm->streams = (gpuStream_t *)malloc( vm->npointing * sizeof(gpuStream_t) );
 
-    unsigned int p;
-    for (p = 0; p < vm->npointing; p++)
+    for (unsigned int p = 0; p < vm->npointing; p++)
     {
         gpuStreamCreate( &(vm->streams[p]) );
     }
@@ -1192,8 +1188,7 @@ void vmCreateCudaStreams( vcsbeam_context *vm )
  */
 void vmDestroyCudaStreams( vcsbeam_context *vm )
 {
-    unsigned int p;
-    for (p = 0; p < vm->npointing; p++)
+    for (unsigned int p = 0; p < vm->npointing; p++)
     {
         gpuStreamDestroy( vm->streams[p] );
     }
@@ -1345,29 +1340,26 @@ void vmCreateFilenames( vcsbeam_context *vm )
     vm->nfiletimes = (file_end_timestep_second - file_start_timestep_second)/vm->seconds_per_file + 1;
     vm->nfiles = ncoarse_chans * vm->nfiletimes;
 
-    uint64_t gps_second;
-
     // Allocate memory for the file name list
-    char filename[MAX_COMMAND_LENGTH]; // Just the mwalib-generated filename (without the path)
     vm->filenames = (char **)malloc( vm->nfiles * ncoarse_chans * sizeof(char *) ); // The full array of filenames, including the paths
 
     // Allocate memory and write filenames
     int nunpadded = 0;         // The number of files found only with unpadded channel numbers
     bool *is_unpadded = (bool *)calloc( vm->nfiles, sizeof(bool) ); // Which files those are
-    unsigned int t_idx, f_idx;
-    uintptr_t c_idx;
-    for (t_idx = 0; t_idx < vm->nfiletimes; t_idx++)
+    for (unsigned int t_idx = 0; t_idx < vm->nfiletimes; t_idx++)
     {
         // Get the GPS second for this time index
         //printf("gps_second = file_start_timestep_second + t_idx*vm->seconds_per_file\n");
 
-        gps_second = file_start_timestep_second + t_idx*vm->seconds_per_file;
+        uint64_t gps_second = file_start_timestep_second + t_idx*vm->seconds_per_file;
         //printf("   %lu = %lu + %d*%d\n", gps_second, file_start_timestep_second, t_idx, vm->seconds_per_file);
 
-        for (c_idx = coarse_chan_idx; c_idx < coarse_chan_idx + ncoarse_chans; c_idx++)
+        for (uintptr_t c_idx = coarse_chan_idx; c_idx < coarse_chan_idx + ncoarse_chans; c_idx++)
         {
+            char filename[MAX_COMMAND_LENGTH]; // Just the mwalib-generated filename (without the path)
+
             //f_idx = second*ncoarse_chans + c_idx - coarse_chan_idx; // <-- this order seems to break mwalib (v0.9.4)
-            f_idx = (c_idx - coarse_chan_idx)*vm->nfiletimes + t_idx;
+            unsigned int f_idx = (c_idx - coarse_chan_idx)*vm->nfiletimes + t_idx;
             vm->filenames[f_idx] = (char *)malloc( MAX_COMMAND_LENGTH );
             memset( filename, 0, MAX_COMMAND_LENGTH );
 
@@ -1625,8 +1617,7 @@ void vmGetVoltageMetadata( vcsbeam_context *vm )
     // Create an mwalib voltage context, voltage metadata, and new obs metadata (now with correct antenna ordering)
     // (MWALIB is expecting a const array, so we will give it one!)
     const char **voltage_files = (const char **)malloc( sizeof(char *) * vm->nfiles );
-    int i;
-    for (i = 0; i < vm->nfiles; i++)
+    for (int i = 0; i < vm->nfiles; i++)
     {
         voltage_files[i] = vm->filenames[i];
     }
@@ -1764,8 +1755,7 @@ uintptr_t parse_coarse_chan_string( MetafitsMetadata *obs_metadata, char *begin_
     }
 
     // Otherwise, find the coarse channel with this receiver number
-    uintptr_t coarse_chan_idx;
-    for (coarse_chan_idx = 0; coarse_chan_idx < obs_metadata->num_metafits_coarse_chans; coarse_chan_idx++)
+    for (uintptr_t coarse_chan_idx = 0; coarse_chan_idx < obs_metadata->num_metafits_coarse_chans; coarse_chan_idx++)
         if (obs_metadata->metafits_coarse_chans[coarse_chan_idx].rec_chan_number == (uintptr_t)atoi(begin_coarse_chan_str))
             return coarse_chan_idx;
 
@@ -1788,8 +1778,7 @@ uintptr_t parse_coarse_chan_string( MetafitsMetadata *obs_metadata, char *begin_
 void vmSetNumNotFlaggedRFInputs( vcsbeam_context *vm )
 {
     vm->num_not_flagged = 0;
-    uintptr_t i;
-    for (i = 0; i < vm->obs_metadata->num_rf_inputs; i++)
+    for (uintptr_t i = 0; i < vm->obs_metadata->num_rf_inputs; i++)
         if (!(vm->obs_metadata->rf_inputs[i].flagged))
             vm->num_not_flagged++;
 }
@@ -1809,13 +1798,10 @@ void vmSetNumNotFlaggedRFInputs( vcsbeam_context *vm )
 Rfinput *find_matching_rf_input( MetafitsMetadata *metadata, Rfinput *rfinput )
 {
     // Find the input in METADATA that has the matching tile_id and polarisation
-    uintptr_t i;
-    char pol;
-    uint32_t tile_id;
-    for (i = 0; i < metadata->num_rf_inputs; i++)
+    for (uintptr_t i = 0; i < metadata->num_rf_inputs; i++)
     {
-        tile_id   = metadata->rf_inputs[i].tile_id;
-        pol       = *(metadata->rf_inputs[i].pol);
+        uint32_t tile_id = metadata->rf_inputs[i].tile_id;
+        char pol         = *(metadata->rf_inputs[i].pol);
 
         if (rfinput->tile_id == tile_id && *(rfinput->pol) == pol)
         {
@@ -1842,11 +1828,9 @@ Rfinput *find_matching_rf_input( MetafitsMetadata *metadata, Rfinput *rfinput )
 Antenna *find_matching_antenna( MetafitsMetadata *metadata, Rfinput *rfinput )
 {
     // Find the input in METADATA that has the matching tile_id and polarisation
-    uintptr_t a;
-    uint32_t tile_id;
-    for (a = 0; a < metadata->num_ants; a++)
+    for (uintptr_t a = 0; a < metadata->num_ants; a++)
     {
-        tile_id   = metadata->antennas[a].tile_id;
+        uint32_t tile_id = metadata->antennas[a].tile_id;
 
         if (rfinput->tile_id == tile_id)
         {
@@ -1922,10 +1906,10 @@ void vmParsePointingFile( vcsbeam_context *vm, const char *filename )
 
     // Rewind to beginning of file, read the words in again, and parse them
     rewind( f );
-    char ra_str[64], dec_str[64];
-    unsigned int p;
-    for (p = 0; p < vm->npointing; p++)
+    for (unsigned int p = 0; p < vm->npointing; p++)
     {
+        char ra_str[64], dec_str[64];
+
         // Read in the next Ra/Dec pair
         fscanf( f, "%s %s", ra_str, dec_str );
 
