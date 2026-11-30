@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <time.h>
 #include <math.h>
+#include <ctype.h>
 // #include <cuComplex.h>
 // #include <cuda_runtime.h>
 
@@ -401,16 +402,13 @@ double parse_dec( char* dec_ddmmss )
 
     int id=0, im=0, J=0, sign=0;
     double fs=0., dec_rad=0.;
-    char id_str[16];
 
-    sscanf(dec_ddmmss, "%s:%d:%lf", id_str, &im, &fs);
+    // The sign is that of the first non-whitespace character
+    const char *first = dec_ddmmss;
+    while (isspace( (unsigned char)*first ))
+        first++;
+    sign = (*first == '-') ? -1 : 1;
 
-    if (id_str[0] == '-') {
-        sign = -1;
-    }
-    else {
-        sign = 1;
-    }
     sscanf(dec_ddmmss, "%d:%d:%lf", &id, &im, &fs);
     id = id*sign;
     palDaf2r(id, im, fs, &dec_rad, &J);
