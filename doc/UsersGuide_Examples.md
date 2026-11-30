@@ -17,7 +17,7 @@ Fill in the required inputs at the top, then submit it with `sbatch`.
 
 **vcsbeam.sbatch**:
 
-```
+```bash
 #!/bin/bash -l
 
 #SBATCH --account=mwavcs-gpu
@@ -98,7 +98,7 @@ It processes one coarse channel at a time, so it is submitted as a job array.
 
 **make_legacy.sbatch**:
 
-```
+```bash
 #!/bin/bash -l
 
 #SBATCH --account=mwavcs-gpu
@@ -134,7 +134,7 @@ example is kept for reference only.)
 The legacy offline correlator can be run on recombined files created with
 Offline Fine PFB.
 
-```
+```bash
 $ cd /astro/mwavcs/vcs/1320499816/cal/1320499816/vis
 $ for freq in {109..132}
 do
@@ -145,7 +145,7 @@ done
 
 **offline_correlate.sbatch**:
 
-```
+```bash
 #!/bin/bash -l
 
 #SBATCH --nodes=1
@@ -196,7 +196,7 @@ and MWAX VCS data since the v5.6 release.
 
 **vcsbeam_incoh.sbatch**:
 
-```
+```bash
 #!/bin/bash -l
 
 #SBATCH --account=mwavcs-gpu

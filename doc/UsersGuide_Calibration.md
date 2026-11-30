@@ -17,5 +17,3 @@ dedicated calibration observation of already-correlated data (Legacy or MWAX).
 See [the MWA Telescope Wiki][Hyperdrive]. Hyperdrive also has some documentation
 on [its Github main page](https://github.com/MWATelescope/mwa_hyperdrive), and
 [its Github Wiki page](https://github.com/MWATelescope/mwa_hyperdrive/wiki).
-
-

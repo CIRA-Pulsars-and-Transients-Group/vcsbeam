@@ -884,7 +884,6 @@ INPUT                  = Mainpage.md \
                          Applications_FinePFBOffline.md \
                          Applications_MakeMWAIncohBeam.md \
                          Applications_MakeMWATiedArrayBeam.md \
-                         Applications_MWAPlotCalibration.md \
                          Applications_MWATiedArrayBeamPSF.md \
                          Applications_MWATrackPrimaryBeamResponse.md \
                          Applications_OfflineCorrelator.md \

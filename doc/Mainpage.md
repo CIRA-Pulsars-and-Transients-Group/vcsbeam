@@ -6,7 +6,7 @@ high time resolution voltage data from the Murchison Widefield Array telescope.
 ## Source code
 
 The source code for this software can be found
-[here](https://github.com/CIRA-Pulsars-and-Transients-Group/vcsbeam).
+[on GitHub](https://github.com/CIRA-Pulsars-and-Transients-Group/vcsbeam).
 
 ## Contents
 
@@ -31,8 +31,8 @@ The source code for this software can be found
       a tied-array beam
     - [MWA Tied Array Beam PSF](@ref applicationsmwatiedarraybeampsf) --
       Generate a plot of the tied array beam point spread function
-    - [MWA Track Primary Beam
-      Response](@ref applicationsmwatrackprimarybeamresponse) -- Track the
+    - [MWA Track Primary Beam Response](@ref applicationsmwatrackprimarybeamresponse)
+      -- Track the
       sensitivity of a tied-array beam for a given RA/Dec as it passes through
       the MWA's primary beam
 - Appendices

@@ -6,9 +6,9 @@
 
 To form a tied-array beam with a VCS observation, you will need both
 
- 1. the data of the target observation, and
- 1. an MWA calibration solution valid for the time period around which the
-    target observation was made.
+1. the data of the target observation, and
+1. an MWA calibration solution valid for the time period around which the
+   target observation was made.
 
 The following diagram gives an overview of the beamforming pipeline:
 
@@ -26,10 +26,11 @@ ________________
 
 The new ASVO system for downloading is almost, but not quite ready for general
 use.
-The documentation can be found
-[here](https://wiki.mwatelescope.org/display/MP/Data+Access).
+The documentation can be found on
+[the MWA wiki's Data Access
+page](https://wiki.mwatelescope.org/display/MP/Data+Access).
 For downloading Legacy (pre- September 2021) data, instructions can be found
-[here](https://wiki.mwatelescope.org/display/MP/Documentation#Documentation-Downloadingdatadownloading).
+[in the MWA wiki's download documentation][legacy-download].
 At some point, the deprecated Legacy method will no longer work, but when this
 will happen is currently unclear.
 
@@ -43,7 +44,10 @@ Summary table for downloading instructions:
 
 | Legacy | MWAX |
 | ------ | ---- |
-| [Documentation](https://wiki.mwatelescope.org/display/MP/Documentation#Documentation-Downloadingdatadownloading) | [Documentation](https://wiki.mwatelescope.org/display/MP/Data+Access) |
+| [Documentation][legacy-download] | [Documentation][mwax-download] |
+
+[legacy-download]: https://wiki.mwatelescope.org/display/MP/Documentation#Documentation-Downloadingdatadownloading
+[mwax-download]: https://wiki.mwatelescope.org/display/MP/Data+Access
 
 ________________
 
@@ -79,10 +83,10 @@ make_mwa_tied_array_beam -h
 
 A minimal call requires
 
- 1. The metafits file for the target observation,
- 1. The metafits file for the calibration observation,
- 1. The path to the calibration solution,
- 1. A "pointings" file containing a list of RA/Decs.
+1. The metafits file for the target observation,
+1. The metafits file for the calibration observation,
+1. The path to the calibration solution,
+1. A "pointings" file containing a list of RA/Decs.
 
 #### Obtaining metafits files
 
@@ -98,12 +102,13 @@ For beamforming purposes, the metafits files can be given any arbitrary names.
 
 #### The calibration path
 
-The path to the calibration solution is the native [Hyperdrive FITS solution
-file](@ref hyperdrivefileformat). Hyperdrive writes one file per contiguous
-subband, so several files may be given (e.g. `-C solutions_*.fits`); each MPI
-task uses the file covering its coarse channel. If the `-O` option is given, the
-path should instead be an [Offringa-style format binary
-file](@ref offringafileformat).
+The path to the calibration solution is the native
+[Hyperdrive FITS solution file](@ref hyperdrivefileformat).
+Hyperdrive writes one file per contiguous subband, so several files may be given
+(e.g. `-C solutions_*.fits`); each MPI task uses the file covering its coarse
+channel.
+If the `-O` option is given, the path should instead be an
+[Offringa-style format binary file](@ref offringafileformat).
 
 #### The pointings file
 
@@ -132,8 +137,8 @@ ________________
 
 VCSBeam currently supports two output file formats:
 
- 1. PSRFITS (full Stokes), 10 kHz frequency channels
- 1. VDIF (veamformed voltages), 1.28 MHz frequency channels
+1. PSRFITS (full Stokes), 10 kHz frequency channels
+1. VDIF (veamformed voltages), 1.28 MHz frequency channels
 
 Whether you choose PSRFITS or VDIF depends on your particular science case.
 Since PSRFITS records **detected** samples, they cannot subsequently be
@@ -242,7 +247,7 @@ To indicate a relative time, the first character of the argument must be either
 If it is '`+`', then the number is considered an offset from the first "good"
 second, where "good" is defined in the metafits file as the first second after
 the "quack time" has elapsed.
-If it is '`-`', then the number is considered an offset from the *end* of the
+If it is '`-`', then the number is considered an offset from the _end_ of the
 observation, with `-1` indicating the last second (similar to Python-style
 indexing).
 The default value is `+0`.
@@ -362,10 +367,10 @@ of the polarisation response, whose verification is still a work in progress.
 
 Extra tiles can be flagged by passing a text file containing TileNames to be
 flagged to the `-F` option.
-(To decide *which* tiles need flagging, and how to prepare this file, see
+(To decide _which_ tiles need flagging, and how to prepare this file, see
 [Preparing a calibration solution](@ref usersguidecalibration).)
 
-#### Keeping the cross terms?
+#### Keeping the cross terms
 
 By default, the off-diagonal ("cross") terms of the Jones matrices (PQ and QP)
 are set to zero, based on the premise that these terms are dominated by noise.
@@ -425,15 +430,15 @@ ________________
 
 ### MWAX observation of PSR B0031-07
 
- 1. Get the metafits files for the target observation and the calibration
-    observation:
+1. Get the metafits files for the target observation and the calibration
+   observation:
 
 ```Shell
 wget -O 1320499816.fits http://ws.mwatelescope.org/metadata/fits?obs_id=1320499816
 wget -O 1320412440.fits http://ws.mwatelescope.org/metadata/fits?obs_id=1320412440
 ```
 
- 1. Generate a pointing file for B0031-07:
+1. Generate a pointing file for B0031-07:
 
 ```Shell
 psrcat -c "raj decj" -x B0031-07 | awk '{print $1, $4}' > pointings.txt
@@ -445,39 +450,58 @@ which produces the file `pointings.txt`:
 00:34:08.8703 -07:21:53.409
 ```
 
- 1. The calibration solution was obtained by the method given in the example on
-    the [Calibration](@ref usersguidecalibration) page.
-    During that process, it was discovered that tile HexE2 needed to be flagged, so
-    a file `flagged_tilenames.txt` was created with the following single entry:
+1. The calibration solution was obtained by the method given in the example on
+   the [Calibration](@ref usersguidecalibration) page.
+   During that process, it was discovered that tile HexE2 needed to be
+   flagged, so a file `flagged_tilenames.txt` was created with the following
+   single entry:
 
-    ```Text
-    HexE2
-    ```
+   ```Text
+   HexE2
+   ```
 
 Otherwise, the solutions already looked good enough, so that no further
 amendments were deemed necessary.
 
- 1. After deciding how much of the data to process, and what I wanted for the
-    output format, the final
-    [make_mwa_tied_array_beam](@ref applicationsmakemwatiedarraybeam) command
-    is:
+1. After deciding how much of the data to process, and what I wanted for the
+   output format, the final
+   [make_mwa_tied_array_beam](@ref applicationsmakemwatiedarraybeam) command
+   is:
 
 ```Shell
-mpirun -np 24 make_mwa_tied_array_beam \      # Use 24 MPI processes to beamform 24 coarse channels and splice them together in the output PSRFITS
-    -m 1320499816.fits \                      # The target observation metafits file
-    -c 1320412440.fits \                      # The calibration observation metafits file
-    -C 1320412440_hyperdrive_solutions.fits \ # The calibration solution
-    -d /astro/mwavcs/asvo/252057 \            # The location of the MWAX voltage (.sub) files
-    -P pointings.txt \                        # The pointings file
-    -b 1320499824 \                           # Start 8 seconds in
-    -T 592 \                                  # Process 592 seconds
-    -f 109 \                                  # Start at channel 109
-    -F flagged_tilenames.txt \                # The flagged channels file
-    -p \                                      # Output PSRFITS (10 kHz, full Stokes)
-    -R NONE \                                 # Do not divide through any reference tile
-    -U 0,0 \                                  # Do not apply any extra phase ramp
-    -X                                        # Keep the cross terms
+mpirun -np 24 make_mwa_tied_array_beam \
+    -m 1320499816.fits \
+    -c 1320412440.fits \
+    -C 1320412440_hyperdrive_solutions.fits \
+    -d /astro/mwavcs/asvo/252057 \
+    -P pointings.txt \
+    -b 1320499824 \
+    -T 592 \
+    -f 109 \
+    -F flagged_tilenames.txt \
+    -p \
+    -R NONE \
+    -U 0,0 \
+    -X
 ```
+
+In this command:
+
+- `mpirun -np 24` uses 24 MPI processes to beamform the 24 coarse channels and
+  splice them together in the output PSRFITS
+- `-m` is the target observation metafits file
+- `-c` is the calibration observation metafits file
+- `-C` is the calibration solution
+- `-d` is the location of the MWAX voltage (`.sub`) files
+- `-P` is the pointings file
+- `-b` starts 8 seconds into the observation
+- `-T` processes 592 seconds
+- `-f` starts at coarse channel 109
+- `-F` is the flagged tiles file
+- `-p` outputs PSRFITS (10 kHz channels, full Stokes)
+- `-R NONE` does not divide through any reference tile
+- `-U 0,0` does not apply any extra phase ramp
+- `-X` keeps the cross terms
 
 The MWAX voltage (`.sub`) files are found whether or not the channel number in
 their names is zero-padded to three digits, so no soft links are needed for

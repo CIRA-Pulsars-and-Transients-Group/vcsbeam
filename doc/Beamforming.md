@@ -23,15 +23,15 @@ where
 Conceptually, we describe beamforming as consisting of the following distinct
 steps:
 
-  1. Generating and applying the calibration Jones matrices to the voltages
-     measured at each tile, (i.e. multiplying \f${\bf J}_{a,f}^{-1}\f$ to
-     \f${\bf v}_{a,f}\f$),
-  1. Shifting the signals from each tile in time to account for the signal delay
-     from the look-direction to each tile, due to the geometric layout of the
-     MWA tiles ("phasing up"), (i.e. multiplying \f$e^{i\varphi_{a,f}})\f$, and
-  1. Averaging over the tiles.
+1. Generating and applying the calibration Jones matrices to the voltages
+   measured at each tile, (i.e. multiplying \f${\bf J}_{a,f}^{-1}\f$ to
+   \f${\bf v}_{a,f}\f$),
+1. Shifting the signals from each tile in time to account for the signal delay
+   from the look-direction to each tile, due to the geometric layout of the
+   MWA tiles ("phasing up"), (i.e. multiplying \f$e^{i\varphi_{a,f}})\f$, and
+1. Averaging over the tiles.
 
-For some operating modes, VCSBeam also performs *detection*, which means forming
+For some operating modes, VCSBeam also performs _detection_, which means forming
 Stokes parameters, also described below.
 
 These steps are described more fully in [Ord et al.,
@@ -40,21 +40,21 @@ but are discussed further in the following subsections.
 
 ## Generating and applying the calibration solutions
 
-The Jones matrix consists of a *direction independent* component,
-\f${\bf D}_a\f$, and a *direction dependent* component, \f${\bf B}_{a,f}\f$,
+The Jones matrix consists of a _direction independent_ component,
+\f${\bf D}_a\f$, and a _direction dependent_ component, \f${\bf B}_{a,f}\f$,
 such that
 \f[
     {\bf J}_{a,f} = {\bf D}_a {\bf B}_{a,f}
 \f]
-\f${\bf D}_a\f$, which only depends on the antenna, is the *instrumental
-calibration solution*.
+\f${\bf D}_a\f$, which only depends on the antenna, is the _instrumental
+calibration solution_.
 It is obtained using separate, dedicated calibration software, and VCSBeam
-currently supports solutions in two formats: the native [Hyperdrive FITS
-format](@ref hyperdrivefileformat) and the [Offringa file
-format](@ref offringafileformat).
+currently supports solutions in two formats: the native
+[Hyperdrive FITS format](@ref hyperdrivefileformat) and the
+[Offringa file format](@ref offringafileformat).
 
-\f${\bf B}_{a,f}\f$, which formally depends on both antenna *and* frequency, is
-the *beam model*.
+\f${\bf B}_{a,f}\f$, which formally depends on both antenna _and_ frequency, is
+the _beam model_.
 If all antennas were identical, the beam model would only depend on frequency,
 and we could write simply \f${\bf B}_f\f$.
 In reality, antennas can differ because individual dipole elements can fail at
@@ -78,9 +78,9 @@ The product obtained by multiplying \f${\bf J}^{-1}\f$ to the voltage data is
 Phasing up refers to the process of accounting for the fact that each antenna
 will "see" an astrophysical signal arriving at a different time due to
 
-  1. Its location relative to the source, and
-  1. The different lengths of the cables that connect the antennas to the rest
-     of the system.
+1. Its location relative to the source, and
+1. The different lengths of the cables that connect the antennas to the rest
+   of the system.
 
 Accounting for these time differences can be achieved either by a simple shift
 in the time domain, or, equivalently, the application of a phase ramp in the
@@ -107,7 +107,7 @@ The result is
 
 VCSBeam converts the summed voltages into Stokes parameters if the PSRFITS
 output format is requested.
-This is achieved by forming the *coherency matrix*:
+This is achieved by forming the _coherency matrix_:
 \f[
     {\bf e}{\bf e}^\dagger
       = \begin{bmatrix}

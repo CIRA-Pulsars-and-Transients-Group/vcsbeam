@@ -46,16 +46,19 @@ an email dated 4 May 2016 from `franz.kirsten@curtin.edu.au` to
 `sammy.mcsweeney@gmail.com)`.
 This is itself copied from Andre Offringa's original C++ code, in his Anoko
 repository, in `mwa-reduce/solutionfile.h`:
-```
+
+```text
 The solution file is used for storing calibration Jones matrices.
 The format is as follows:
   Bytes |  Description
  -------+---------------
   0- 7  |  string intro ; 8-byte null terminated string "MWAOCAL"
-  8-11  |  int fileType ; always 0, reserved for indicating something other than complex Jones solutions
+  8-11  |  int fileType ; always 0, reserved for indicating something other than
+        |  complex Jones solutions
  12-15  |  int structureType ; always 0, reserved for indicating different ordering
  16-19  |  int intervalCount ; Number of solution intervals in file
- 20-23  |  int antennaCount ; Number of antennas that were in the measurement set (but were not necessary all solved for)
+ 20-23  |  int antennaCount ; Number of antennas that were in the measurement set
+        |  (but were not necessary all solved for)
  24-27  |  int channelCount ; Number of channels in the measurement set
  28-31  |  int polarizationCount ; Number of polarizations solved for -- always four.
  32-39  |  double startTime ; Start time of solutions (AIPS time)
