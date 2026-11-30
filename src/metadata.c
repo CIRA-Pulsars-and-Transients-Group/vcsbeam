@@ -1594,17 +1594,9 @@ void vmLoadCalMetafits( vcsbeam_context *vm, char *filename )
 void vmGetVoltageMetadata( vcsbeam_context *vm )
 {
     // Shorthand variables
-    unsigned long int begin_gps       = vm->gps_seconds_to_process[0];
-    int               nseconds        = vm->num_gps_seconds_to_process;
-    int               ncoarse_chans   = vm->num_coarse_chans_to_process;
+    int ncoarse_chans = vm->num_coarse_chans_to_process;
 
-    // If nseconds is an invalid number (<= 0), make it equal to the max possible for this obs
-    if (nseconds <= 0)
-    {
-        nseconds = vm->obs_metadata->num_metafits_timesteps - (begin_gps - vm->obs_metadata->metafits_timesteps[0].gps_time_ms/1000);
-    }
-
-    // Ditto for the ncoarse_chans
+    // Check that there is at least one coarse channel
     if (ncoarse_chans < 1)
     {
         fprintf( stderr, "error: vmGetVoltageMetadata: number of coarse chans must be >1\n" );
