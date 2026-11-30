@@ -105,7 +105,7 @@ void vdif_write_data( struct vdifinfo *vf, int8_t *output )
     // form the filename
     // there is a standard naming convention
     char  filename[1030];
-    sprintf( filename, "%s.vdif", vf->basefilename );
+    snprintf( filename, sizeof(filename), "%s.vdif", vf->basefilename );
 
     //fprintf(stderr,"Attempting to open VDIF file for writing: %s\n",filename);
     FILE *fs = fopen( filename, "a" );
@@ -136,7 +136,7 @@ void vdif_write_data( struct vdifinfo *vf, int8_t *output )
     ascii_header_set( ascii_header, "NDIM",       "%d", vf->iscomplex+1 );
     ascii_header_set( ascii_header, "NPOL",       "%d", vf->npol        );
 
-    sprintf( filename, "%s.hdr", vf->basefilename );
+    snprintf( filename, sizeof(filename), "%s.hdr", vf->basefilename );
     fs = fopen( filename,"w" );
     fwrite( ascii_header, MWA_HEADER_SIZE, 1, fs );
     fclose( fs );
@@ -236,7 +236,7 @@ void vmPopulateVDIFHeader(
         strncpy( vm->vf[p].source, "unset", 24 );
 
         // The output file basename
-        sprintf( vm->vf[p].basefilename, "%s_%s_%s_%s_ch%03ld",
+        snprintf( vm->vf[p].basefilename, sizeof(vm->vf[p].basefilename), "%s_%s_%s_%s_ch%03ld",
                  vm->vf[p].exp_name,
                  vm->vf[p].scan_name,
                  vm->vf[p].ra_str,

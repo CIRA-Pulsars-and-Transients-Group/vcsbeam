@@ -1362,7 +1362,7 @@ void vmCreateFilenames( vcsbeam_context *vm )
 
             vmGetVoltFilename( vm, c_idx, gps_second, filename );
 
-            sprintf( vm->filenames[f_idx], "%s/%s",
+            snprintf( vm->filenames[f_idx], MAX_COMMAND_LENGTH, "%s/%s",
                     vm->datadir, filename );
 
             // MWAX .sub files may or may not have the channel number zero-padded.

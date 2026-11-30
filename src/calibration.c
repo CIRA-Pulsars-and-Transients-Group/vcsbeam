@@ -568,7 +568,7 @@ void zero_PQ_and_QP( gpuDoubleComplex *J )
 void parse_calibration_correction_file( uint32_t gpstime, calibration *cal )
 {
     char buffer[CAL_BUFSIZE];
-    sprintf( buffer, "%s/pq_phase_correction.txt", RUNTIME_DIR );
+    snprintf( buffer, sizeof(buffer), "%s/pq_phase_correction.txt", RUNTIME_DIR );
     FILE *f = fopen( buffer, "r" );
     if (f == NULL)
     {

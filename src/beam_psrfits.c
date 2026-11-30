@@ -242,7 +242,7 @@ void populate_spliced_psrfits_header(
 
             if (is_coherent)
             {
-                sprintf( pf->basefilename, "%s_%s_%s_%s_ch%s",
+                snprintf( pf->basefilename, sizeof(pf->basefilename), "%s_%s_%s_%s_ch%s",
                         pf->hdr.project_id,
                         pf->hdr.source,
                         pf->hdr.ra_str, pf->hdr.dec_str,
@@ -250,7 +250,7 @@ void populate_spliced_psrfits_header(
             }
             else
             {
-                sprintf( pf->basefilename, "%s_%s_ch%s_incoh",
+                snprintf( pf->basefilename, sizeof(pf->basefilename), "%s_%s_ch%s_incoh",
                         pf->hdr.project_id,
                         pf->hdr.source,
                         chan_str );
@@ -451,7 +451,7 @@ void populate_psrfits_header(
 
         if (is_coherent)
         {
-            sprintf( pf->basefilename, "%s_%s_%s_%s_ch%03ld",
+            snprintf( pf->basefilename, sizeof(pf->basefilename), "%s_%s_%s_%s_ch%03ld",
                     pf->hdr.project_id,
                     pf->hdr.source,
                     pf->hdr.ra_str, pf->hdr.dec_str,
@@ -462,7 +462,7 @@ void populate_psrfits_header(
             if (incoh_basename != NULL)
                 snprintf( pf->basefilename, sizeof(pf->basefilename), "%s", incoh_basename );
             else
-                sprintf( pf->basefilename, "%s_%s_incoh_ch%03ld",
+                snprintf( pf->basefilename, sizeof(pf->basefilename), "%s_%s_incoh_ch%03ld",
                         pf->hdr.project_id,
                         pf->hdr.source,
                         vm->obs_metadata->metafits_coarse_chans[coarse_chan_idx].rec_chan_number );
