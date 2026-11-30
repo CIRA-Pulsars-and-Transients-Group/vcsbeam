@@ -1054,8 +1054,15 @@ void read_next_second_from_buffer(vcsbeam_context *vm,
     }
 
     char *source = vmsb->data + vmsb->count * vm->bytes_per_second;
-    // read the next seocond into the actual VCSBeam buffer.
-    memcpy(buffer_ptr, source, vm->bytes_per_second);
+    // read the next second into the actual VCSBeam buffer.
+    if (vm->bytes_per_second > buffer_len)
+    {
+        fprintf( stderr, "error: read_next_second_from_buffer: destination buffer "
+                "(%zu bytes) is smaller than one second of data (%zu bytes)\n",
+                buffer_len, (size_t)vm->bytes_per_second );
+        exit(EXIT_FAILURE);
+    }
+    memcpy(buffer_ptr, source, vm->bytes_per_second); // flawfinder: ignore (size checked above)
     vmsb->count += 1;
 }
 
