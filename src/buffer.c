@@ -117,8 +117,9 @@ vm_error vmReadBufferCopyMargin( host_buffer *rb )
             rb->copy_size == 0)
         return VM_SUCCESS;
 
-    // Execute copy
-    memcpy( rb->copy_to_ptr, rb->copy_from_ptr, rb->copy_size );
+    // Execute copy (within the one buffer of read_size + copy_size bytes; the
+    // regions overlap if copy_size > read_size, hence memmove)
+    memmove( rb->copy_to_ptr, rb->copy_from_ptr, rb->copy_size ); // flawfinder: ignore
 
     return VM_SUCCESS;
 }
