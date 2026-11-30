@@ -266,10 +266,11 @@ int main(int argc, char **argv)
 
     uintptr_t ntimesteps = vm->num_gps_seconds_to_process;
     uintptr_t timestep_idx;
-    vm_error err;
 
     for (timestep_idx = 0; timestep_idx < ntimesteps; timestep_idx++)
     {
+        vm_error err;
+
         // Read in data from next file
         err = vmReadNextSecond( vm );
         vmCheckError( err );
@@ -523,7 +524,6 @@ void make_tied_array_beam_parse_cmdline(
 
     if (argc > 1) {
 
-        int c;
         while (1) {
 
             static struct option long_options[] = {
@@ -556,6 +556,7 @@ void make_tied_array_beam_parse_cmdline(
             };
 
             int option_index = 0;
+            int c;
             c = getopt_long( argc, argv,
                              "A:b:c:C:d:D:e:f:F:hkm:n:N:OpP:R:sS:t:T:U:vVXZ:",
                              long_options, &option_index);
