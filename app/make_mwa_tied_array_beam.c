@@ -141,7 +141,7 @@ int main(int argc, char **argv)
     vm->cal.keep_cross_terms     = opts.keep_cross_terms;
 
     char mwalib_version[32];
-    get_mwalib_version( mwalib_version );
+    get_mwalib_version( mwalib_version, sizeof(mwalib_version) );
 
     snprintf( vm->log_message, sizeof(vm->log_message), "Creating metafits and voltage contexts via MWALIB (v%s)",
             mwalib_version );

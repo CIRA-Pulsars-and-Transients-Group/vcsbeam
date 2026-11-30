@@ -1926,13 +1926,14 @@ Antenna *find_matching_antenna( MetafitsMetadata *metadata, Rfinput *rfinput )
  * Gets the mwalib version.
  *
  * @param[out] version_str A buffer to hold the version string
+ * @param[in]  size        The size of `version_str`, in bytes
  *
- * This function assumes that `version_str` is already allocated, and is big
- * enough
+ * This function assumes that `version_str` is already allocated. The version
+ * is truncated if it does not fit.
  */
-void get_mwalib_version( char *version_str )
+void get_mwalib_version( char *version_str, size_t size )
 {
-    sprintf( version_str, "%u.%u.%u",
+    snprintf( version_str, size, "%u.%u.%u",
             mwalib_get_version_major(),
             mwalib_get_version_minor(),
             mwalib_get_version_patch()

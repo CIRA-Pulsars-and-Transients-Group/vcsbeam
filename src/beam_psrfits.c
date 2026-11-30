@@ -199,8 +199,8 @@ void populate_spliced_psrfits_header(
             pf->hdr.dec2000 = vm->obs_metadata->dec_tile_pointing_deg;
         }
 
-        dec2hms( pf->hdr.ra_str,  pf->hdr.ra2000/15.0, 0 );
-        dec2hms( pf->hdr.dec_str, pf->hdr.dec2000,     1 );
+        dec2hms( pf->hdr.ra_str, sizeof(pf->hdr.ra_str), pf->hdr.ra2000/15.0, 0 );
+        dec2hms( pf->hdr.dec_str, sizeof(pf->hdr.dec_str), pf->hdr.dec2000,     1 );
 
         pf->hdr.azimuth    = beam_geom_vals->az*R2D;
         pf->hdr.zenith_ang = 90.0 - (beam_geom_vals->el*R2D);
@@ -230,12 +230,12 @@ void populate_spliced_psrfits_header(
             char chan_str[16];
             if (first_coarse_chan_idx == last_coarse_chan_idx)
             {
-                sprintf( chan_str, "%03ld",
+                snprintf( chan_str, sizeof(chan_str), "%03ld",
                         vm->obs_metadata->metafits_coarse_chans[first_coarse_chan_idx].rec_chan_number );
             }
             else
             {
-                sprintf( chan_str, "%03ld-%03ld",
+                snprintf( chan_str, sizeof(chan_str), "%03ld-%03ld",
                         vm->obs_metadata->metafits_coarse_chans[first_coarse_chan_idx].rec_chan_number,
                         vm->obs_metadata->metafits_coarse_chans[last_coarse_chan_idx].rec_chan_number );
             }
@@ -426,8 +426,8 @@ void populate_psrfits_header(
             pf->hdr.dec2000 = vm->obs_metadata->dec_tile_pointing_deg;
         }
 
-        dec2hms( pf->hdr.ra_str,  pf->hdr.ra2000/15.0, 0 );
-        dec2hms( pf->hdr.dec_str, pf->hdr.dec2000,     1 );
+        dec2hms( pf->hdr.ra_str, sizeof(pf->hdr.ra_str), pf->hdr.ra2000/15.0, 0 );
+        dec2hms( pf->hdr.dec_str, sizeof(pf->hdr.dec_str), pf->hdr.dec2000,     1 );
 
         pf->hdr.azimuth    = beam_geom_vals->az*R2D;
         pf->hdr.zenith_ang = 90.0 - (beam_geom_vals->el*R2D);

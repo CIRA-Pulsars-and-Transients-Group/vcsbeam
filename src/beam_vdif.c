@@ -186,7 +186,7 @@ void vmPopulateVDIFHeader(
         vm->vf[p].dataarraylength = (vm->vf[p].nchan * (vm->vf[p].iscomplex+1) * vm->vf[p].samples_per_frame); // = 512
         vm->vf[p].frame_length  = vm->vf[p].dataarraylength + VDIF_HEADER_BYTES;                       // = 544
         vm->vf[p].threadid      = 0;
-        sprintf( vm->vf[p].stationid, "mw" );
+        snprintf( vm->vf[p].stationid, sizeof(vm->vf[p].stationid), "mw" );
 
         vm->vf[p].frame_rate = vm->fine_sample_rate;                                                      // = 10000
         vm->vf[p].block_size = vm->vf[p].frame_length * vm->vf[p].frame_rate;                              // = 5440000
@@ -223,8 +223,8 @@ void vmPopulateVDIFHeader(
         double ra2000  = beam_geom_vals[p].mean_ra  * R2D;
         double dec2000 = beam_geom_vals[p].mean_dec * R2D;
 
-        dec2hms(vm->vf[p].ra_str,  ra2000/15.0, 0); // 0 = no '+' sign
-        dec2hms(vm->vf[p].dec_str, dec2000,     1); // 1 = with '+' sign
+        dec2hms(vm->vf[p].ra_str, sizeof(vm->vf[p].ra_str), ra2000/15.0, 0); // 0 = no '+' sign
+        dec2hms(vm->vf[p].dec_str, sizeof(vm->vf[p].dec_str), dec2000,     1); // 1 = with '+' sign
 
         strncpy( vm->vf[p].date_obs, time_utc, sizeof(time_utc) );
 

@@ -289,20 +289,21 @@ void calc_beam_geom(
 /**
  * Converts a decimal RA to the format "HH:MM:SS.S".
  *
- * @param[out] out   A buffer for the output string
- * @param[in]  in    The decimal RA
- * @param      sflag Whether to include a leading '+'
+ * @param[out] out     A buffer for the output string
+ * @param[in]  outsize The size of `out`, in bytes
+ * @param[in]  in      The decimal RA
+ * @param      sflag   Whether to include a leading '+'
  *
- * The `out` buffer must already be allocated.
+ * The `out` buffer must already be allocated. The output is truncated if it
+ * does not fit.
  *
  * @todo Figure out whether dec2hms() is *actually* just for RAs, or whether
  *       it is more general than that (and, if so, change the name to reflect
  *       this).
  */
-void dec2hms( char *out, double in, int sflag )
+void dec2hms( char *out, size_t outsize, double in, int sflag )
 {
     int sign  = 1;
-    char *ptr = out;
     int h, m;
     double s;
 
@@ -327,19 +328,15 @@ void dec2hms( char *out, double in, int sflag )
         m += 1;
         s = 00.00;
     }
+    const char *sign_str = "";
     if (sign==1 && sflag)
-    {
-        *ptr='+';
-        ptr++;
-    }
+        sign_str = "+";
     else if (sign==-1)
-    {
-        *ptr='-';
-        ptr++;
-    }
+        sign_str = "-";
+
     // Limiting the output's pointings' smallest significant figure to
     // 0.01 arc seconds
-    sprintf( ptr, "%2.2d:%2.2d:%05.2f", h, m, s );
+    snprintf( out, outsize, "%s%2.2d:%2.2d:%05.2f", sign_str, h, m, s );
 }
 
 
