@@ -217,8 +217,8 @@ void vmPopulateVDIFHeader(
         vm->vf[p].b_offsets  = (float *)malloc( sizeof(float) * vm->vf[p].nchan );
         vm->vf[p].got_scales = 1;
 
-        strncpy( vm->vf[p].telescope, "MWA", 24);
-        strncpy( vm->vf[p].obs_mode,  "PSR", 8);
+        snprintf( vm->vf[p].telescope, sizeof(vm->vf[p].telescope), "%s", "MWA" );
+        snprintf( vm->vf[p].obs_mode, sizeof(vm->vf[p].obs_mode), "%s", "PSR" );
 
         // Determine the RA and Dec strings
         double ra2000  = beam_geom_vals[p].mean_ra  * R2D;
@@ -227,14 +227,14 @@ void vmPopulateVDIFHeader(
         dec2hms(vm->vf[p].ra_str, sizeof(vm->vf[p].ra_str), ra2000/15.0, 0); // 0 = no '+' sign
         dec2hms(vm->vf[p].dec_str, sizeof(vm->vf[p].dec_str), dec2000,     1); // 1 = with '+' sign
 
-        strncpy( vm->vf[p].date_obs, time_utc, sizeof(time_utc) );
+        snprintf( vm->vf[p].date_obs, sizeof(vm->vf[p].date_obs), "%s", time_utc );
 
         vm->vf[p].MJD_start  = mjd_start;
         vm->vf[p].sec_offset = sec_offset;
         vm->vf[p].MJD_epoch  = beam_geom_vals->intmjd + beam_geom_vals->fracmjd;
         vm->vf[p].fctr       = vm->obs_metadata->metafits_coarse_chans[coarse_chan_idx].chan_centre_hz / 1e6; // (MHz)
         vm->vf[p].npol       = 2;
-        strncpy( vm->vf[p].source, "unset", 24 );
+        snprintf( vm->vf[p].source, sizeof(vm->vf[p].source), "%s", "unset" );
 
         // The output file basename
         snprintf( vm->vf[p].basefilename, sizeof(vm->vf[p].basefilename), "%s_%s_%s_%s_ch%03ld",
