@@ -171,7 +171,7 @@ void fine_pfb_offline_parse_cmdline( int argc, char **argv, struct fine_pfb_offl
             switch(c)
             {
                 case 'Z':
-                    opts->seconds_buffer_size = atoi(optarg);
+                    opts->seconds_buffer_size = (int)parse_long_option( "fine_pfb_offline_parse_cmdline", c, optarg, 0, INT_MAX );
                     break;
                 case 'A':
                     opts->analysis_filter = strdup( optarg );
@@ -193,7 +193,7 @@ void fine_pfb_offline_parse_cmdline( int argc, char **argv, struct fine_pfb_offl
                     opts->metafits = strdup( optarg );
                     break;
                 case 'n':
-                    opts->nchunks = atoi(optarg);
+                    opts->nchunks = (int)parse_long_option( "fine_pfb_offline_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'T':
                 {

@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <getopt.h>
 #include <string.h>
+#include <limits.h>
 #include <assert.h>
 #include <time.h>
 
@@ -264,7 +265,7 @@ void mwa_track_primary_beam_response_parse_cmdline(
             switch( c )
             {
                 case 'c':
-                    opts->nchans = atoi(optarg);
+                    opts->nchans = (int)parse_long_option( "mwa_track_primary_beam_response_parse_cmdline", c, optarg, 0, INT_MAX );
                     break;
                 case 'd':
                     opts->dec_str = strdup( optarg );
@@ -300,13 +301,13 @@ void mwa_track_primary_beam_response_parse_cmdline(
                     opts->arrf_ra_str = strdup( optarg );
                     break;
                 case 'S':
-                    opts->start_time = atoi(optarg);
+                    opts->start_time = (int)parse_long_option( "mwa_track_primary_beam_response_parse_cmdline", c, optarg, INT_MIN, INT_MAX );
                     break;
                 case 't':
-                    opts->time_stride = atoi(optarg);
+                    opts->time_stride = (int)parse_long_option( "mwa_track_primary_beam_response_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'T':
-                    opts->end_time = atoi(optarg);
+                    opts->end_time = (int)parse_long_option( "mwa_track_primary_beam_response_parse_cmdline", c, optarg, INT_MIN, INT_MAX );
                     break;
                 default:
                     fprintf( stderr, "error: unrecognised option '%s'\n", optarg );

@@ -574,13 +574,7 @@ void make_tied_array_beam_parse_cmdline(
                     opts->datadir = strdup( optarg );
                     break;
                 case 'D':
-                    opts->ds_factor = atoi(optarg);
-                    if (opts->ds_factor <= 0)
-                    {
-                        fprintf( stderr, "error: make_tied_array_beam_parse_cmdline: "
-                                "-%c argument must be larger than 0\n", c );
-                        exit(EXIT_FAILURE);
-                    }
+                    opts->ds_factor = (int)parse_long_option( "make_tied_array_beam_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'f':
                     opts->coarse_chan_str = strdup( optarg );
@@ -599,10 +593,10 @@ void make_tied_array_beam_parse_cmdline(
                     opts->metafits = strdup(optarg);
                     break;
                 case 'n':
-                    opts->nchunks = atoi(optarg);
+                    opts->nchunks = (int)parse_long_option( "make_tied_array_beam_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'N':
-                    opts->out_nstokes = atoi(optarg);
+                    opts->out_nstokes = (int)parse_long_option( "make_tied_array_beam_parse_cmdline", c, optarg, 1, 4 );
                     if ((opts->out_nstokes != 1) && (opts->out_nstokes != 4))
                     {
                         fprintf( stderr, "error: make_tied_array_beam_parse_cmdline: "
@@ -611,7 +605,7 @@ void make_tied_array_beam_parse_cmdline(
                     }
                     break;
                 case 'Z':
-                    opts->seconds_buffer_size = atoi(optarg);
+                    opts->seconds_buffer_size = (int)parse_long_option( "make_tied_array_beam_parse_cmdline", c, optarg, 0, INT_MAX );
                     break;
                 case 'O':
                     opts->cal_type = CAL_OFFRINGA;
@@ -632,7 +626,7 @@ void make_tied_array_beam_parse_cmdline(
                     opts->synth_filter = strdup( optarg );
                     break;
                 case 't':
-                    opts->max_sec_per_file = atoi(optarg);
+                    opts->max_sec_per_file = (int)parse_long_option( "make_tied_array_beam_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'T':
                 {

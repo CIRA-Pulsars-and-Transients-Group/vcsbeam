@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <getopt.h>
 #include <string.h>
+#include <limits.h>
 #include <assert.h>
 #include <time.h>
 
@@ -255,10 +256,10 @@ void mwa_tied_array_beam_psf_parse_cmdline(
                     opts->height_deg = atof( optarg );
                     break;
                 case 'X':
-                    opts->width_pixels = atoi( optarg );
+                    opts->width_pixels = (int)parse_long_option( "mwa_tied_array_beam_psf_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'Y':
-                    opts->height_pixels = atoi( optarg );
+                    opts->height_pixels = (int)parse_long_option( "mwa_tied_array_beam_psf_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 default:
                     fprintf( stderr, "error: unrecognised option '%s'\n", optarg );

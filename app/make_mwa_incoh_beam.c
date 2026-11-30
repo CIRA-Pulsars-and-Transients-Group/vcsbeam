@@ -261,7 +261,7 @@ void make_incoh_beam_parse_cmdline(
 
             switch(c) {
                 case 'Z':
-                    opts->seconds_buffer_size = atoi(optarg);
+                    opts->seconds_buffer_size = (int)parse_long_option( "make_incoh_beam_parse_cmdline", c, optarg, 0, INT_MAX );
                     break;
                 case 'b':
                     opts->begin_str = strdup(optarg);
@@ -283,7 +283,7 @@ void make_incoh_beam_parse_cmdline(
                     opts->outfile = strdup(optarg);
                     break;
                 case 'S':
-                    opts->max_sec_per_file = atoi(optarg);
+                    opts->max_sec_per_file = (int)parse_long_option( "make_incoh_beam_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'T':
                 {
