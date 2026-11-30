@@ -842,6 +842,8 @@ void vmGetVoltageMetadata( vcsbeam_context *vm );
 
 long unsigned int get_relative_gps( MetafitsMetadata *obs_metadata, long int relative_begin );
 long unsigned int parse_begin_string( MetafitsMetadata *obs_metadata, char *begin_str );
+bool parse_long( const char *str, long min, long max, long *value );
+long parse_long_option( const char *caller, int option, const char *str, long min, long max );
 uintptr_t parse_coarse_chan_string( MetafitsMetadata *obs_metadata, char *begin_coarse_chan_str );
 
 void vmSetNumNotFlaggedRFInputs( vcsbeam_context *vm );

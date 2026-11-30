@@ -6,6 +6,8 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <errno.h>
+#include <limits.h>
 #include <time.h>
 #include <string.h>
 #include <unistd.h>
@@ -1670,6 +1672,61 @@ long unsigned int get_relative_gps( MetafitsMetadata *obs_metadata, long int rel
 }
 
 /**
+ * Parses a string as a base-10 integer, checking the whole string and a range.
+ *
+ * @param[in]  str   The string to parse
+ * @param[in]  min   The smallest acceptable value
+ * @param[in]  max   The largest acceptable value
+ * @param[out] value The parsed value (only set on success)
+ * @return `true` if and only if the whole of `str` is an integer in the
+ *         range [`min`, `max`]
+ */
+bool parse_long( const char *str, long min, long max, long *value )
+{
+    if (str == NULL || str[0] == '\0')
+        return false;
+
+    char *end = NULL;
+    errno = 0;
+    long val = strtol( str, &end, 10 );
+    if (errno != 0 || end == str || *end != '\0' || val < min || val > max)
+        return false;
+
+    *value = val;
+    return true;
+}
+
+/**
+ * Parses a command line option argument as an integer, exiting on error.
+ *
+ * @param caller The name of the calling function (for the error message)
+ * @param option The option character (for the error message)
+ * @param str    The option's argument
+ * @param min    The smallest acceptable value
+ * @param max    The largest acceptable value
+ * @return The parsed value
+ *
+ * If `str` is not an integer in the range [`min`, `max`], an error message is
+ * printed and the program exits.
+ */
+long parse_long_option( const char *caller, int option, const char *str, long min, long max )
+{
+    long value = 0;
+    if (!parse_long( str, min, max, &value ))
+    {
+        if (max == INT_MAX)
+            fprintf( stderr, "error: %s: -%c argument must be an integer >= %ld\n",
+                    caller, option, min );
+        else
+            fprintf( stderr, "error: %s: -%c argument must be an integer between %ld and %ld\n",
+                    caller, option, min, max );
+        exit(EXIT_FAILURE);
+    }
+
+    return value;
+}
+
+/**
  * Gets the GPS second from a string representation of either a relative or
  * absolute value.
  *
@@ -1689,7 +1746,16 @@ long unsigned int parse_begin_string( MetafitsMetadata *obs_metadata, char *begi
 {
     // If the first character is '+' or '-', treat it as a relative time
     if (begin_str[0] == '+' || begin_str[0] == '-')
-        return get_relative_gps( obs_metadata, atol(begin_str) );
+    {
+        long relative;
+        if (!parse_long( begin_str, LONG_MIN, LONG_MAX, &relative ))
+        {
+            fprintf( stderr, "error: parse_begin_string: cannot parse '%s' as a valid relative gps time\n",
+                    begin_str );
+            exit(EXIT_FAILURE);
+        }
+        return get_relative_gps( obs_metadata, relative );
+    }
 
     // Otherwise, if the first character is not a number from 0 to 9, generate an error
     if (!(begin_str[0] >= '0' && begin_str[0] <= '9'))
@@ -1700,7 +1766,14 @@ long unsigned int parse_begin_string( MetafitsMetadata *obs_metadata, char *begi
     }
 
     // Otherwise, return the number itself
-    return atol(begin_str);
+    long gps_second;
+    if (!parse_long( begin_str, 0, LONG_MAX, &gps_second ))
+    {
+        fprintf( stderr, "error: parse_begin_string: cannot parse '%s' as a valid gps time\n",
+                begin_str );
+        exit(EXIT_FAILURE);
+    }
+    return gps_second;
 }
 
 
@@ -1730,11 +1803,21 @@ uintptr_t parse_coarse_chan_string( MetafitsMetadata *obs_metadata, char *begin_
     }
 
     // If the first character is '+' or '-', treat it as a relative time
-    if (begin_coarse_chan_str[0] == '+')
-        return atoi( begin_coarse_chan_str );
+    if (begin_coarse_chan_str[0] == '+' || begin_coarse_chan_str[0] == '-')
+    {
+        long relative;
+        if (!parse_long( begin_coarse_chan_str, INT_MIN, INT_MAX, &relative ))
+        {
+            fprintf( stderr, "error: parse_coarse_chan_string: cannot parse '%s' as a valid relative coarse channel\n",
+                    begin_coarse_chan_str );
+            exit(EXIT_FAILURE);
+        }
 
-    if (begin_coarse_chan_str[0] == '-')
-        return obs_metadata->num_metafits_coarse_chans + atoi( begin_coarse_chan_str );
+        if (begin_coarse_chan_str[0] == '+')
+            return (uintptr_t)relative;
+
+        return obs_metadata->num_metafits_coarse_chans + relative;
+    }
 
     // Otherwise, if the first character is not a number from 0 to 9, generate an error
     if (!(begin_coarse_chan_str[0] >= '0' && begin_coarse_chan_str[0] <= '9'))
@@ -1745,8 +1828,16 @@ uintptr_t parse_coarse_chan_string( MetafitsMetadata *obs_metadata, char *begin_
     }
 
     // Otherwise, find the coarse channel with this receiver number
+    long rec_chan;
+    if (!parse_long( begin_coarse_chan_str, 0, INT_MAX, &rec_chan ))
+    {
+        fprintf( stderr, "error: parse_coarse_chan_string: cannot parse '%s' as a valid coarse channel\n",
+                begin_coarse_chan_str );
+        exit(EXIT_FAILURE);
+    }
+
     for (uintptr_t coarse_chan_idx = 0; coarse_chan_idx < obs_metadata->num_metafits_coarse_chans; coarse_chan_idx++)
-        if (obs_metadata->metafits_coarse_chans[coarse_chan_idx].rec_chan_number == (uintptr_t)atoi(begin_coarse_chan_str))
+        if (obs_metadata->metafits_coarse_chans[coarse_chan_idx].rec_chan_number == (uintptr_t)rec_chan)
             return coarse_chan_idx;
 
     // If we got this far, this receiver number doesn't exist in this observation
