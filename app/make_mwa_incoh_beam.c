@@ -116,7 +116,7 @@ int main(int argc, char **argv)
         // Get the next gps second 
         uint64_t gps_second = vm->gps_seconds_to_process[timestep_idx];
 
-        sprintf( vm->log_message, "---Processing GPS second %ld [%lu/%lu]---",
+        sprintf( vm->log_message, "---Processing GPS second %lu [%lu/%lu]---",
                 gps_second, timestep_idx+1, ntimesteps );
         logger_message( vm->log, vm->log_message );
 
