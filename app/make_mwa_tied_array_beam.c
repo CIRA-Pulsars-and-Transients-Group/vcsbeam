@@ -354,10 +354,6 @@ int main(int argc, char **argv)
     if (vm->do_inverse_pfb)
     {
         free( data_buffer_fine );
-    }
-
-    if (vm->do_inverse_pfb)
-    {
         gpuHostFree( data_buffer_vdif  );
     }
 
