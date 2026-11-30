@@ -76,10 +76,10 @@ void populate_spliced_psrfits_header(
 
     // Now set values for our hdrinfo structure
     snprintf( pf->hdr.project_id, sizeof(pf->hdr.project_id), "%s", vm->obs_metadata->project_id );
-    strcpy( pf->hdr.obs_mode,  "SEARCH"    );
-    strcpy( pf->hdr.observer,  "MWA User"  );
-    strcpy( pf->hdr.telescope, "MWA"       );
-    strcpy( pf->hdr.frontend,  "MWA-RECVR" );
+    snprintf( pf->hdr.obs_mode, sizeof(pf->hdr.obs_mode), "%s", "SEARCH" );
+    snprintf( pf->hdr.observer, sizeof(pf->hdr.observer), "%s", "MWA User" );
+    snprintf( pf->hdr.telescope, sizeof(pf->hdr.telescope), "%s", "MWA" );
+    snprintf( pf->hdr.frontend, sizeof(pf->hdr.frontend), "%s", "MWA-RECVR" );
     snprintf( pf->hdr.source, 24, "%u", vm->obs_metadata->obs_id );
     snprintf( pf->hdr.backend, 24, "%s", VCSBEAM_VERSION );
     /* TODO: We should change the backend to one of the following,
@@ -95,10 +95,10 @@ void populate_spliced_psrfits_header(
 
     // Now let us finally get the time right
     snprintf( pf->hdr.date_obs, sizeof(pf->hdr.date_obs), "%s", time_utc );
-    strcpy(pf->hdr.poln_type,  "LIN");
-    strcpy(pf->hdr.track_mode, "TRACK");
-    strcpy(pf->hdr.cal_mode,   "OFF");
-    strcpy(pf->hdr.feed_mode,  "FA");
+    snprintf( pf->hdr.poln_type, sizeof(pf->hdr.poln_type), "%s", "LIN" );
+    snprintf( pf->hdr.track_mode, sizeof(pf->hdr.track_mode), "%s", "TRACK" );
+    snprintf( pf->hdr.cal_mode, sizeof(pf->hdr.cal_mode), "%s", "OFF" );
+    snprintf( pf->hdr.feed_mode, sizeof(pf->hdr.feed_mode), "%s", "FA" );
 
     // Set subint length, sampling and frequency references
     pf->hdr.scanlen = 1.0; // in sec
@@ -309,10 +309,10 @@ void populate_psrfits_header(
 
     // Now set values for our hdrinfo structure
     snprintf( pf->hdr.project_id, sizeof(pf->hdr.project_id), "%s", vm->obs_metadata->project_id );
-    strcpy( pf->hdr.obs_mode,  "SEARCH"    );
-    strcpy( pf->hdr.observer,  "MWA User"  );
-    strcpy( pf->hdr.telescope, "MWA"       );
-    strcpy( pf->hdr.frontend,  "MWA-RECVR" );
+    snprintf( pf->hdr.obs_mode, sizeof(pf->hdr.obs_mode), "%s", "SEARCH" );
+    snprintf( pf->hdr.observer, sizeof(pf->hdr.observer), "%s", "MWA User" );
+    snprintf( pf->hdr.telescope, sizeof(pf->hdr.telescope), "%s", "MWA" );
+    snprintf( pf->hdr.frontend, sizeof(pf->hdr.frontend), "%s", "MWA-RECVR" );
 
     snprintf( pf->hdr.source, 24, "%u", vm->obs_metadata->obs_id );
     snprintf( pf->hdr.backend, 24, "%s", VCSBEAM_VERSION );
@@ -331,10 +331,10 @@ void populate_psrfits_header(
 
     // Now let us finally get the time right
     snprintf( pf->hdr.date_obs, sizeof(pf->hdr.date_obs), "%s", time_utc );
-    strcpy(pf->hdr.poln_type,  "LIN");
-    strcpy(pf->hdr.track_mode, "TRACK");
-    strcpy(pf->hdr.cal_mode,   "OFF");
-    strcpy(pf->hdr.feed_mode,  "FA");
+    snprintf( pf->hdr.poln_type, sizeof(pf->hdr.poln_type), "%s", "LIN" );
+    snprintf( pf->hdr.track_mode, sizeof(pf->hdr.track_mode), "%s", "TRACK" );
+    snprintf( pf->hdr.cal_mode, sizeof(pf->hdr.cal_mode), "%s", "OFF" );
+    snprintf( pf->hdr.feed_mode, sizeof(pf->hdr.feed_mode), "%s", "FA" );
 
     pf->hdr.dt   = 1.0/sample_rate*ds; // (sec)
     pf->hdr.fctr = vm->obs_metadata->metafits_coarse_chans[coarse_chan_idx].chan_centre_hz / 1e6; // (MHz)
