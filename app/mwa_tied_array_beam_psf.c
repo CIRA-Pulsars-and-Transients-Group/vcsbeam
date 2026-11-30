@@ -65,9 +65,6 @@ int main(int argc, char **argv)
     beam_geom bg, arrf_bg;
     double mjd;
     double az, za; // Shorthand for azimuth and zenith angle
-    double IQUV[4];
-    double array_factor;
-
     vm.npointing = 1;
     vm.coarse_chan_idx = 0; // <-- just a dummy for initially setting up the primary beam struct
     vmCreatePrimaryBeam( &vm );
@@ -113,20 +110,19 @@ int main(int argc, char **argv)
     za = PIBY2 - bg.el;
 
     // Loop over RA
-    int X_idx, Y_idx;
-    double X, Y;
     gpuDoubleComplex *J = (gpuDoubleComplex*)malloc( 4*sizeof(gpuDoubleComplex) );
-    for (X_idx = 0; X_idx < opts.width_pixels; X_idx++)
+    for (int X_idx = 0; X_idx < opts.width_pixels; X_idx++)
     {
-        X = X0 + X_idx*dX;
+        double X = X0 + X_idx*dX;
 
         // Loop over Dec
-        for (Y_idx = 0; Y_idx < opts.height_pixels; Y_idx++)
+        for (int Y_idx = 0; Y_idx < opts.height_pixels; Y_idx++)
         {
-            Y = Y0 + Y_idx*dY;
+            double Y = Y0 + Y_idx*dY;
 
             calc_beam_geom( X, Y, mjd, &arrf_bg );
-            array_factor = calc_array_factor( vm.obs_metadata, freq_hz, &arrf_bg, &bg );
+            double IQUV[4];
+            double array_factor = calc_array_factor( vm.obs_metadata, freq_hz, &arrf_bg, &bg );
 
             calc_normalised_beam_response( vm.pb.beam, az, za, freq_hz, delays, amps, IQUV, J, true );
 

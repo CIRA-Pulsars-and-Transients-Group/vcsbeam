@@ -78,8 +78,6 @@ int main(int argc, char **argv)
     uintptr_t    Iscaled_size    = nchans * nsamples * sizeof(uint8_t);
     double       ra_hours        = vm->obs_metadata->ra_tile_pointing_deg / 15.0;
     double       dec_degs        = vm->obs_metadata->dec_tile_pointing_deg;
-    uintptr_t    timestep_idx;
-    uint64_t     gps_second;
 
     // Allocate memory
     logger_timed_message( vm->log, "Allocate host and device memory" );
@@ -113,10 +111,10 @@ int main(int argc, char **argv)
     logger_message( vm->log, "\n*****BEGIN BEAMFORMING*****" );
 
     uintptr_t ntimesteps = vm->num_gps_seconds_to_process;
-    for (timestep_idx = 0; timestep_idx < ntimesteps; timestep_idx++)
+    for (uintptr_t timestep_idx = 0; timestep_idx < ntimesteps; timestep_idx++)
     {
         // Get the next gps second 
-        gps_second = vm->gps_seconds_to_process[timestep_idx];
+        uint64_t gps_second = vm->gps_seconds_to_process[timestep_idx];
 
         sprintf( vm->log_message, "---Processing GPS second %ld [%lu/%lu]---",
                 gps_second, timestep_idx+1, ntimesteps );

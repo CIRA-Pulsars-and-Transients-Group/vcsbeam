@@ -84,8 +84,6 @@ int main(int argc, char **argv)
     struct make_tied_array_beam_opts opts;
     make_tied_array_beam_parse_cmdline( argc, argv, &opts );
 
-    int i; // Generic counter
-
     // Create an mwalib metafits context and associated metadata
     bool use_mpi = true;
     vcsbeam_context *vm = vmInit( use_mpi, opts.seconds_buffer_size);
@@ -265,9 +263,8 @@ int main(int argc, char **argv)
     logger_message( vm->log, "\n*****BEGIN BEAMFORMING*****" );
 
     uintptr_t ntimesteps = vm->num_gps_seconds_to_process;
-    uintptr_t timestep_idx;
 
-    for (timestep_idx = 0; timestep_idx < ntimesteps; timestep_idx++)
+    for (uintptr_t timestep_idx = 0; timestep_idx < ntimesteps; timestep_idx++)
     {
         vm_error err;
 
@@ -753,8 +750,7 @@ void make_tied_array_beam_parse_cmdline(
 void write_step( vcsbeam_context *vm, mpi_psrfits *mpfs,
         struct vdifinfo *vf, vdif_header *vhdr, float *data_buffer_vdif )
 {
-    int p;
-    for (p = 0; p < vm->npointing; p++)
+    for (int p = 0; p < vm->npointing; p++)
     {
         logger_start_stopwatch( vm->log, "write", true );
 

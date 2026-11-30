@@ -73,7 +73,6 @@ int main( int argc, char *argv[] )
     vmInitForwardPFB( vm, M, PFB_SMART | PFB_MALLOC_HOST_OUTPUT );
 
     // Let's try it out on one second of data
-    char filename[128];
     vm_error status;
     while ((status = vmReadNextSecond( vm )) == VM_SUCCESS)
     {

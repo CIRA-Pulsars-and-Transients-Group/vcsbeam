@@ -61,7 +61,6 @@ int main(int argc, char **argv)
     if (opts.start_time < 0)              opts.start_time = 0;
     if (opts.end_time < opts.start_time)  opts.end_time   = vm.obs_metadata->num_metafits_timesteps;
 
-    uint32_t freq_hz; // Used for loop iterator
     double BW_hz = (double)(vm.obs_metadata->obs_bandwidth_hz); // Total bandwidth
     double   bw_hz = BW_hz / opts.nchans; // Make floating point to allow fractional-Hz divisions
     double   flo_hz = vm.obs_metadata->centre_freq_hz - BW_hz/2.0;
@@ -69,11 +68,6 @@ int main(int argc, char **argv)
 
     // Get a "beam geometry" struct (and other variables) ready
     beam_geom bg, arrf_bg;
-    double mjd;
-    double az, za; // Shorthand for azimuth and zenith angle
-    double IQUV[4];
-    double array_factor;
-
     char coord1[8], coord2[8];
     if (opts.apply_pa_correction)
     {
@@ -139,22 +133,22 @@ int main(int argc, char **argv)
     fprintf( opts.fout, "#\n" );
 
     // Loop over the coarse channels
-    uintptr_t c, t;
-    for (c = 0; c < opts.nchans; c++)
+    for (uintptr_t c = 0; c < opts.nchans; c++)
     {
         // Get the frequency of this channel
-        freq_hz = (uint32_t)round(freq_hz_start + c*bw_hz);
+        uint32_t freq_hz = (uint32_t)round(freq_hz_start + c*bw_hz);
 
         // Loop over the gps seconds
-        for (t = opts.start_time; t < opts.end_time; t += opts.time_stride)
+        for (uintptr_t t = opts.start_time; t < opts.end_time; t += opts.time_stride)
         {
             // Calculate the beam geometry for the requested pointing
-            mjd = vm.obs_metadata->sched_start_mjd + (double)t/86400.0;
+            double mjd = vm.obs_metadata->sched_start_mjd + (double)t/86400.0;
             calc_beam_geom( ra_hours, dec_degs, mjd, &bg );
-            az = bg.az;
-            za = PAL__DPIBY2 - bg.el;
+            double az = bg.az;
+            double za = PAL__DPIBY2 - bg.el;
 
-            array_factor = 1.0;
+            double IQUV[4];
+            double array_factor = 1.0;
             if (opts.do_array_factor)
             {
                 calc_beam_geom( arrf_ra_hours, arrf_dec_degs, mjd, &arrf_bg );
