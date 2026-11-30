@@ -128,7 +128,7 @@ int main(int argc, char **argv)
     for (i = 0; i < 8; i++)
         fprintf( opts.fout,
             "# %d FEE beam (%c%s) %s\n",
-            i+11, (i/4 ? 'P' : 'Q'), (i%4 < 2 ? coord1 : coord2), (i%2 ? "real" : "imag") );
+            (int)(i+11), (i/4 ? 'P' : 'Q'), (i%4 < 2 ? coord1 : coord2), (i%2 ? "real" : "imag") );
 
     fprintf( opts.fout, "#\n" );
 
