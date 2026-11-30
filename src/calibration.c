@@ -593,7 +593,7 @@ void parse_calibration_correction_file( uint32_t gpstime, calibration *cal )
         uint32_t from, to;
         double slope_tmp;  // rad/Hz
         double offset_tmp; // rad
-        if (sscanf( buffer, "%u %u %lf %lf %s", &from, &to, &slope_tmp, &offset_tmp, ref_tile_name ) != 5)
+        if (sscanf( buffer, "%u %u %lf %lf %31s", &from, &to, &slope_tmp, &offset_tmp, ref_tile_name ) != 5)
         {
             fprintf( stderr, "error: parse_calibration_correction_file: cannot parse line \"%s\"",
                     buffer );
@@ -804,7 +804,7 @@ void vmParseFlaggedTilenamesFile( char *filename, calibration *cal )
     // Count the number of tiles in the list
     char tilename[MAX_COMMAND_LENGTH]; // More than enough space for tilenames
     cal->nflags = 0;
-    while (fscanf( f, "%s", tilename ) != EOF)
+    while (fscanf( f, "%1023s", tilename ) != EOF) // width = sizeof(tilename) - 1
         cal->nflags++;
 
     // Allocate memory for the list of tilenames in the calibration struct
