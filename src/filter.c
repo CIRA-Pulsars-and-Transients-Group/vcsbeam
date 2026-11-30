@@ -189,6 +189,4 @@ void free_pfb_filter( pfb_filter *filter )
 {
     free( filter->coeffs );
     free( filter );
-
-    filter = NULL;
 }
