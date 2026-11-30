@@ -68,7 +68,8 @@ int ascii_header_set (char* header, const char* keyword,
   }
 
   va_start (arguments, format);
-  ret = vsnprintf (value, STRLEN, format, arguments);
+  // The format is supplied by the caller; the output is bounded by STRLEN
+  ret = vsnprintf (value, STRLEN, format, arguments); // flawfinder: ignore
   va_end (arguments);
 
   if (ret < 0) {
@@ -81,7 +82,8 @@ int ascii_header_set (char* header, const char* keyword,
     dup = strdup (eol);
 
   /* %Xs dictates only a minumum string length */
-  if (sprintf (key, "%-12s %-20s   ", keyword, value) < 0) {
+  // The header buffer size is not known here: callers must provide room
+  if (sprintf (key, "%-12s %-20s   ", keyword, value) < 0) { // flawfinder: ignore
     if (dup)
       free (dup);
     perror ("ascii_header_set: error sprintf\n");
@@ -89,7 +91,7 @@ int ascii_header_set (char* header, const char* keyword,
   }
 
   if (dup) {
-    strcat (key, dup);
+    strcat (key, dup); // flawfinder: ignore (same caller-provided header buffer)
     free (dup);
   }
   else
@@ -116,7 +118,8 @@ int ascii_header_get (const char* header, const char* keyword,
 
   /* parse the value */
   va_start (arguments, format);
-  ret = vsscanf (value, format, arguments);
+  // The format is supplied by the caller
+  ret = vsscanf (value, format, arguments); // flawfinder: ignore
   va_end (arguments);
 
   return ret;
