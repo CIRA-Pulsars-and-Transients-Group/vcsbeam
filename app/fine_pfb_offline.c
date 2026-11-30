@@ -233,25 +233,21 @@ void fine_pfb_offline_parse_cmdline( int argc, char **argv, struct fine_pfb_offl
 
     if (opts->datadir == NULL)
     {
-        opts->datadir = (char *)malloc( 2 );
-        strcpy( opts->datadir, "." );
+        opts->datadir = strdup( "." );
     }
 
     if (opts->begin_str == NULL)
     {
-        opts->begin_str = (char *)malloc( 3 );
-        strcpy( opts->begin_str, "+0" );
+        opts->begin_str = strdup( "+0" );
     }
 
     if (opts->coarse_chan_str == NULL)
     {
-        opts->coarse_chan_str = (char *)malloc( 3 );
-        strcpy( opts->coarse_chan_str, "+0" );
+        opts->coarse_chan_str = strdup( "+0" );
     }
 
     if (opts->analysis_filter == NULL)
     {
-        opts->analysis_filter = (char *)malloc( 8 );
-        strcpy( opts->analysis_filter, "FINEPFB" );
+        opts->analysis_filter = strdup( "FINEPFB" );
     }
 }

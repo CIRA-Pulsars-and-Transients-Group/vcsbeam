@@ -695,32 +695,27 @@ void make_tied_array_beam_parse_cmdline(
 
     if (opts->datadir == NULL)
     {
-        opts->datadir = (char *)malloc( 2 );
-        strcpy( opts->datadir, "." );
+        opts->datadir = strdup( "." );
     }
 
     if (opts->begin_str == NULL)
     {
-        opts->begin_str = (char *)malloc( 3 );
-        strcpy( opts->begin_str, "+0" );
+        opts->begin_str = strdup( "+0" );
     }
 
     if (opts->coarse_chan_str == NULL)
     {
-        opts->coarse_chan_str = (char *)malloc( 3 );
-        strcpy( opts->coarse_chan_str, "+0" );
+        opts->coarse_chan_str = strdup( "+0" );
     }
 
     if (opts->analysis_filter == NULL)
     {
-        opts->analysis_filter = (char *)malloc( 8 );
-        strcpy( opts->analysis_filter, "FINEPFB" );
+        opts->analysis_filter = strdup( "FINEPFB" );
     }
 
     if (opts->synth_filter == NULL)
     {
-        opts->synth_filter = (char *)malloc( 6 );
-        strcpy( opts->synth_filter, "LSQ12" );
+        opts->synth_filter = strdup( "LSQ12" );
     }
 
 }
