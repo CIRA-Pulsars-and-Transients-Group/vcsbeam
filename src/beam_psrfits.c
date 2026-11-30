@@ -75,7 +75,7 @@ void populate_spliced_psrfits_header(
     pf->rows_per_file = max_sec_per_file; // I assume this is a max subint issue
 
     // Now set values for our hdrinfo structure
-    strcpy( pf->hdr.project_id, vm->obs_metadata->project_id );
+    snprintf( pf->hdr.project_id, sizeof(pf->hdr.project_id), "%s", vm->obs_metadata->project_id );
     strcpy( pf->hdr.obs_mode,  "SEARCH"    );
     strcpy( pf->hdr.observer,  "MWA User"  );
     strcpy( pf->hdr.telescope, "MWA"       );
@@ -94,7 +94,7 @@ void populate_spliced_psrfits_header(
      */
 
     // Now let us finally get the time right
-    strcpy(pf->hdr.date_obs,   time_utc);
+    snprintf( pf->hdr.date_obs, sizeof(pf->hdr.date_obs), "%s", time_utc );
     strcpy(pf->hdr.poln_type,  "LIN");
     strcpy(pf->hdr.track_mode, "TRACK");
     strcpy(pf->hdr.cal_mode,   "OFF");
@@ -224,7 +224,7 @@ void populate_spliced_psrfits_header(
 
         // Construct the output filename
         if (basename != NULL)
-            strcpy( pf->basefilename, basename );
+            snprintf( pf->basefilename, sizeof(pf->basefilename), "%s", basename );
         else
         {
             char chan_str[16];
@@ -308,7 +308,7 @@ void populate_psrfits_header(
     int coarse_chan_idx = vm->vcs_metadata->provided_coarse_chan_indices[0];
 
     // Now set values for our hdrinfo structure
-    strcpy( pf->hdr.project_id, vm->obs_metadata->project_id );
+    snprintf( pf->hdr.project_id, sizeof(pf->hdr.project_id), "%s", vm->obs_metadata->project_id );
     strcpy( pf->hdr.obs_mode,  "SEARCH"    );
     strcpy( pf->hdr.observer,  "MWA User"  );
     strcpy( pf->hdr.telescope, "MWA"       );
@@ -330,7 +330,7 @@ void populate_psrfits_header(
     pf->hdr.scanlen = 1.0; // in sec
 
     // Now let us finally get the time right
-    strcpy(pf->hdr.date_obs,   time_utc);
+    snprintf( pf->hdr.date_obs, sizeof(pf->hdr.date_obs), "%s", time_utc );
     strcpy(pf->hdr.poln_type,  "LIN");
     strcpy(pf->hdr.track_mode, "TRACK");
     strcpy(pf->hdr.cal_mode,   "OFF");
@@ -460,7 +460,7 @@ void populate_psrfits_header(
         else
         {
             if (incoh_basename != NULL)
-                strcpy( pf->basefilename, incoh_basename );
+                snprintf( pf->basefilename, sizeof(pf->basefilename), "%s", incoh_basename );
             else
                 sprintf( pf->basefilename, "%s_%s_incoh_ch%03ld",
                         pf->hdr.project_id,
