@@ -60,7 +60,8 @@ void vdif_write_second( struct vdifinfo *vf, vdif_header *vhdr,
     while  (offset_out_vdif < vf->block_size) {
 
         // Add the current header
-        memcpy( (out_buffer_8_vdif + offset_out_vdif), vhdr, VDIF_HEADER_BYTES );
+        // (block_size is a whole number of frames, so a header always fits)
+        memcpy( (out_buffer_8_vdif + offset_out_vdif), vhdr, VDIF_HEADER_BYTES ); // flawfinder: ignore
 
         // Offset into the output array
         offset_out_vdif += VDIF_HEADER_BYTES;
