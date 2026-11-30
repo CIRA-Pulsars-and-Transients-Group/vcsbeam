@@ -559,24 +559,19 @@ void make_tied_array_beam_parse_cmdline(
             switch(c)
             {
                 case 'A':
-                    opts->analysis_filter = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->analysis_filter, optarg );
+                    opts->analysis_filter = strdup( optarg );
                     break;
                 case 'b':
-                    opts->begin_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->begin_str, optarg );
+                    opts->begin_str = strdup( optarg );
                     break;
                 case 'c':
-                    opts->cal_metafits = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->cal_metafits, optarg );
+                    opts->cal_metafits = strdup( optarg );
                     break;
                 case 'C':
-                    opts->caldir = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->caldir, optarg );
+                    opts->caldir = strdup( optarg );
                     break;
                 case 'd':
-                    opts->datadir = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->datadir, optarg );
+                    opts->datadir = strdup( optarg );
                     break;
                 case 'D':
                     opts->ds_factor = atoi(optarg);
@@ -588,12 +583,10 @@ void make_tied_array_beam_parse_cmdline(
                     }
                     break;
                 case 'f':
-                    opts->coarse_chan_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->coarse_chan_str, optarg );
+                    opts->coarse_chan_str = strdup( optarg );
                     break;
                 case 'F':
-                    opts->custom_flags = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->custom_flags, optarg );
+                    opts->custom_flags = strdup( optarg );
                     break;
                 case 'h':
                     usage();
@@ -627,19 +620,16 @@ void make_tied_array_beam_parse_cmdline(
                     opts->out_fine = true;
                     break;
                 case 'P':
-                    opts->pointings_file = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->pointings_file, optarg );
+                    opts->pointings_file = strdup( optarg );
                     break;
                 case 'R':
-                    opts->ref_ant = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->ref_ant, optarg );
+                    opts->ref_ant = strdup( optarg );
                     break;
                 case 's':
                     opts->smart = true;
                     break;
                 case 'S':
-                    opts->synth_filter = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->synth_filter, optarg );
+                    opts->synth_filter = strdup( optarg );
                     break;
                 case 't':
                     opts->max_sec_per_file = atoi(optarg);

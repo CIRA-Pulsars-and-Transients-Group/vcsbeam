@@ -174,28 +174,23 @@ void fine_pfb_offline_parse_cmdline( int argc, char **argv, struct fine_pfb_offl
                     opts->seconds_buffer_size = atoi(optarg);
                     break;
                 case 'A':
-                    opts->analysis_filter = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->analysis_filter, optarg );
+                    opts->analysis_filter = strdup( optarg );
                     break;
                 case 'b':
-                    opts->begin_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->begin_str, optarg );
+                    opts->begin_str = strdup( optarg );
                     break;
                 case 'd':
-                    opts->datadir = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->datadir, optarg );
+                    opts->datadir = strdup( optarg );
                     break;
                 case 'f':
-                    opts->coarse_chan_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->coarse_chan_str, optarg );
+                    opts->coarse_chan_str = strdup( optarg );
                     break;
                 case 'h':
                     usage();
                     exit(EXIT_SUCCESS);
                     break;
                 case 'm':
-                    opts->metafits = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->metafits, optarg );
+                    opts->metafits = strdup( optarg );
                     break;
                 case 'n':
                     opts->nchunks = atoi(optarg);

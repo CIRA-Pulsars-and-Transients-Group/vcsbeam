@@ -267,12 +267,10 @@ void mwa_track_primary_beam_response_parse_cmdline(
                     opts->nchans = atoi(optarg);
                     break;
                 case 'd':
-                    opts->dec_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->dec_str, optarg );
+                    opts->dec_str = strdup( optarg );
                     break;
                 case 'D':
-                    opts->arrf_dec_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->arrf_dec_str, optarg );
+                    opts->arrf_dec_str = strdup( optarg );
                     break;
                 case 'e':
                     opts->empty_lines = true;
@@ -282,8 +280,7 @@ void mwa_track_primary_beam_response_parse_cmdline(
                     exit(EXIT_SUCCESS);
                     break;
                 case 'm':
-                    opts->metafits = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->metafits, optarg );
+                    opts->metafits = strdup( optarg );
                     break;
                 case 'o':
                     opts->fout = fopen( optarg, "w" );
@@ -297,12 +294,10 @@ void mwa_track_primary_beam_response_parse_cmdline(
                     opts->apply_pa_correction = true;
                     break;
                 case 'r':
-                    opts->ra_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->ra_str, optarg );
+                    opts->ra_str = strdup( optarg );
                     break;
                 case 'R':
-                    opts->arrf_ra_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->arrf_ra_str, optarg );
+                    opts->arrf_ra_str = strdup( optarg );
                     break;
                 case 'S':
                     opts->start_time = atoi(optarg);

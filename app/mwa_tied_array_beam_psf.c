@@ -219,12 +219,10 @@ void mwa_tied_array_beam_psf_parse_cmdline(
             switch( c )
             {
                 case 'd':
-                    opts->dec_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->dec_str, optarg );
+                    opts->dec_str = strdup( optarg );
                     break;
                 case 'D':
-                    opts->dec_image_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->dec_image_str, optarg );
+                    opts->dec_image_str = strdup( optarg );
                     break;
                 case 'f':
                     opts->freq_MHz = atof( optarg );
@@ -234,8 +232,7 @@ void mwa_tied_array_beam_psf_parse_cmdline(
                     exit(EXIT_SUCCESS);
                     break;
                 case 'm':
-                    opts->metafits = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->metafits, optarg );
+                    opts->metafits = strdup( optarg );
                     break;
                 case 'o':
                     opts->fout = fopen( optarg, "w" );
@@ -246,12 +243,10 @@ void mwa_tied_array_beam_psf_parse_cmdline(
                     }
                     break;
                 case 'r':
-                    opts->ra_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->ra_str, optarg );
+                    opts->ra_str = strdup( optarg );
                     break;
                 case 'R':
-                    opts->ra_image_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->ra_image_str, optarg );
+                    opts->ra_image_str = strdup( optarg );
                     break;
                 case 'x':
                     opts->width_deg = atof( optarg );
@@ -290,14 +285,12 @@ void mwa_tied_array_beam_psf_parse_cmdline(
 
     if (opts->ra_image_str == NULL)
     {
-        opts->ra_image_str = (char *)malloc( strlen(opts->ra_str) + 1 );
-        strcpy( opts->ra_image_str, opts->ra_str );
+        opts->ra_image_str = strdup( opts->ra_str );
     }
 
     if (opts->dec_image_str == NULL)
     {
-        opts->dec_image_str = (char *)malloc( strlen(opts->dec_str) + 1 );
-        strcpy( opts->dec_image_str, opts->dec_str );
+        opts->dec_image_str = strdup( opts->dec_str );
     }
 }
 
