@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <getopt.h>
 #include <string.h>
+#include <limits.h>
 #include <assert.h>
 #include <unistd.h>
 
@@ -24,7 +25,7 @@
 
 struct make_tied_array_beam_opts {
     char              *begin_str;        // Absolute or relative GPS time -- when to start beamforming
-    unsigned long int  nseconds;         // How many seconds to process
+    int                nseconds;         // How many seconds to process (-1 = as many as possible)
     char              *pointings_file;   // Name of file containing pointings (e.g. "hh:mm:ss dd:mm:ss")
     char              *datadir;          // The path to where the recombined data live
     char              *metafits;         // filename of the metafits file
@@ -650,14 +651,18 @@ void make_tied_array_beam_parse_cmdline(
                     opts->max_sec_per_file = atoi(optarg);
                     break;
                 case 'T':
-                    opts->nseconds = atol(optarg);
-                    if (opts->nseconds <= 0)
+                {
+                    char *end = NULL;
+                    long val = strtol( optarg, &end, 10 );
+                    if (end == optarg || *end != '\0' || val < 1 || val > INT_MAX)
                     {
                         fprintf( stderr, "error: make_tied_array_beam_parse_cmdline: "
-                                "-%c argument must be >= 1\n", c );
+                                "-%c argument must be an integer >= 1\n", c );
                         exit(EXIT_FAILURE);
                     }
+                    opts->nseconds = (int)val;
                     break;
+                }
                 case 'U':
                     if (sscanf( optarg, "%lf,%lf", &(opts->phase_slope), &(opts->phase_offset) ) != 2)
                     {

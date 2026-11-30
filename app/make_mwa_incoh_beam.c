@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <getopt.h>
 #include <string.h>
+#include <limits.h>
 #include <assert.h>
 
 // Non-standard dependencies
@@ -27,7 +28,7 @@
 
 struct cmd_line_opts {
     char              *begin_str;     // Absolute or relative GPS time -- when to start beamforming
-    unsigned long int  nseconds;      // How many seconds to process
+    int                nseconds;      // How many seconds to process (-1 = as many as possible)
     char              *datadir;       // The path to where the recombined data live
     char              *metafits;      // Filename of the metafits file
     char              *coarse_chan_str;   // Absolute or relative coarse channel number
@@ -288,14 +289,18 @@ void make_incoh_beam_parse_cmdline(
                     opts->max_sec_per_file = atoi(optarg);
                     break;
                 case 'T':
-                    opts->nseconds = atol(optarg);
-                    if (opts->nseconds <= 0)
+                {
+                    char *end = NULL;
+                    long val = strtol( optarg, &end, 10 );
+                    if (end == optarg || *end != '\0' || val < 1 || val > INT_MAX)
                     {
                         fprintf( stderr, "error: make_incoh_beam_parse_cmdline: "
-                                "-%c argument must be >= 1\n", c );
+                                "-%c argument must be an integer >= 1\n", c );
                         exit(EXIT_FAILURE);
                     }
+                    opts->nseconds = (int)val;
                     break;
+                }
                 case 'V':
                     printf( "MWA Beamformer %s\n", VCSBEAM_VERSION );
                     exit(EXIT_SUCCESS);
