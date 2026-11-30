@@ -550,7 +550,7 @@ void make_tied_array_beam_parse_cmdline(
 
             int option_index = 0;
             int c;
-            c = getopt_long( argc, argv,
+            c = getopt_long( argc, argv, // flawfinder: ignore (glibc getopt_long is safe)
                              "A:b:c:C:d:D:e:f:F:hkm:n:N:OpP:R:sS:t:T:U:vVXZ:",
                              long_options, &option_index);
             if (c == -1)

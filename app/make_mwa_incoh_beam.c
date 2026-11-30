@@ -253,7 +253,7 @@ void make_incoh_beam_parse_cmdline(
             };
 
             int option_index = 0;
-            int c = getopt_long( argc, argv,
+            int c = getopt_long( argc, argv, // flawfinder: ignore (glibc getopt_long is safe)
                              "b:d:f:hm:o:S:T:VZ:",
                              long_options, &option_index);
             if (c == -1)

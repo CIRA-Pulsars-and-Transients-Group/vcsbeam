@@ -256,7 +256,7 @@ void mwa_track_primary_beam_response_parse_cmdline(
             };
 
             int option_index = 0;
-            int c = getopt_long( argc, argv, "c:d:D:ehm:o:Pr:R:S:t:T:", long_options, &option_index);
+            int c = getopt_long( argc, argv, "c:d:D:ehm:o:Pr:R:S:t:T:", long_options, &option_index); // flawfinder: ignore (glibc getopt_long is safe)
 
             if (c == -1)
                 break;

@@ -211,7 +211,7 @@ void mwa_tied_array_beam_psf_parse_cmdline(
             };
 
             int option_index = 0;
-            int c = getopt_long( argc, argv, "d:D:f:hm:o:r:R:x:X:y:Y:", long_options, &option_index);
+            int c = getopt_long( argc, argv, "d:D:f:hm:o:r:R:x:X:y:Y:", long_options, &option_index); // flawfinder: ignore (glibc getopt_long is safe)
 
             if (c == -1)
                 break;
