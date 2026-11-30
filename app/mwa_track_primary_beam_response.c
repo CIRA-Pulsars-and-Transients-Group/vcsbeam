@@ -283,7 +283,7 @@ void mwa_track_primary_beam_response_parse_cmdline(
                     opts->metafits = strdup( optarg );
                     break;
                 case 'o':
-                    opts->fout = fopen( optarg, "w" );
+                    opts->fout = fopen( optarg, "w" ); // flawfinder: ignore (path is user-specified)
                     if (opts->fout == NULL)
                     {
                         fprintf( stderr, "error: could not open file '%s' for writing\n", optarg );

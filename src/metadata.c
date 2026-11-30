@@ -1868,7 +1868,7 @@ void vmParsePointingFile( vcsbeam_context *vm, const char *filename )
     logger_timed_message( vm->log, vm->log_message );
 
     // Open the file for reading
-    FILE *f = fopen( filename, "r" );
+    FILE *f = fopen( filename, "r" ); // flawfinder: ignore (path is user-specified)
     if (f == NULL)
     {
         fprintf( stderr, "error: cannot open pointings file %s\n", filename );

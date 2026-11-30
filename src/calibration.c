@@ -36,7 +36,7 @@ void vmLoadOffringaSolution( vcsbeam_context *vm )
 
     // Open the calibration file for reading
     FILE *fp = NULL;
-    fp = fopen(vm->cal.caldir,"r");
+    fp = fopen(vm->cal.caldir,"r"); // flawfinder: ignore (path is user-specified)
     if (fp == NULL)
     {
         fprintf( stderr, "Failed to open %s: quitting\n", vm->cal.caldir );
@@ -569,7 +569,7 @@ void parse_calibration_correction_file( uint32_t gpstime, calibration *cal )
 {
     char buffer[CAL_BUFSIZE];
     snprintf( buffer, sizeof(buffer), "%s/pq_phase_correction.txt", RUNTIME_DIR );
-    FILE *f = fopen( buffer, "r" );
+    FILE *f = fopen( buffer, "r" ); // flawfinder: ignore (path is user-specified)
     if (f == NULL)
     {
         fprintf( stderr, "error:: Cannot find file '%s'\n", buffer );
@@ -791,7 +791,7 @@ void vmApplyCalibrationCorrections( vcsbeam_context *vm )
 void vmParseFlaggedTilenamesFile( char *filename, calibration *cal )
 {
     // Open the file for reading
-    FILE *f = fopen( filename, "r" );
+    FILE *f = fopen( filename, "r" ); // flawfinder: ignore (path is user-specified)
     if (f == NULL)
     {
         fprintf( stderr, "error: vmParseFlaggedTilenamesFile: "

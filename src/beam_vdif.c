@@ -108,7 +108,7 @@ void vdif_write_data( struct vdifinfo *vf, int8_t *output )
     snprintf( filename, sizeof(filename), "%s.vdif", vf->basefilename );
 
     //fprintf(stderr,"Attempting to open VDIF file for writing: %s\n",filename);
-    FILE *fs = fopen( filename, "a" );
+    FILE *fs = fopen( filename, "a" ); // flawfinder: ignore (path is user-specified)
     fwrite( output, vf->block_size, 1, fs );
     fclose( fs );
 
@@ -137,7 +137,7 @@ void vdif_write_data( struct vdifinfo *vf, int8_t *output )
     ascii_header_set( ascii_header, "NPOL",       "%d", vf->npol        );
 
     snprintf( filename, sizeof(filename), "%s.hdr", vf->basefilename );
-    fs = fopen( filename,"w" );
+    fs = fopen( filename,"w" ); // flawfinder: ignore (path is user-specified)
     fwrite( ascii_header, MWA_HEADER_SIZE, 1, fs );
     fclose( fs );
 

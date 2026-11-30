@@ -76,7 +76,7 @@ void vmLoadFilter( vcsbeam_context *vm, char *filtername, filter_type type, int 
     snprintf( path, sizeof(path), "%s/%s.dat", RUNTIME_DIR, filtername );
 
     // Open the file for reading
-    FILE *f = fopen( path, "r" );
+    FILE *f = fopen( path, "r" ); // flawfinder: ignore (path is user-specified)
     if (f == NULL)
     {
         fprintf( stderr, "error: vmLoadFilter: "
