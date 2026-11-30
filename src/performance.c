@@ -13,6 +13,9 @@
 
 #include "vcsbeam.h"
 
+// Upper bound on the stopwatch name length considered when aligning reports
+#define STOPWATCH_NAME_MAX_LENGTH 256
+
 
 /********************************************
  * Helper functions not listed in vcsbeam.h *
@@ -61,7 +64,7 @@ int get_stopwatch_max_name_length( logger *log )
     int max_length = 0;
     for (int idx = 0; idx < log->nstopwatches; idx++)
     {
-        int length = strlen( log->stopwatches[idx].name );
+        int length = (int)strnlen( log->stopwatches[idx].name, STOPWATCH_NAME_MAX_LENGTH );
         if (length > max_length)
             max_length = length;
     }
@@ -218,14 +221,12 @@ void logger_add_stopwatch( logger *log, const char *stopwatch_name, const char *
     }
 
     // Set the stopwatch name...
-    log->stopwatches[log->nstopwatches].name = (char *)malloc( strlen(stopwatch_name) + 1 );
-    strcpy( log->stopwatches[log->nstopwatches].name, stopwatch_name );
+    log->stopwatches[log->nstopwatches].name = strdup( stopwatch_name );
 
     // ...and description
     if (description != NULL)
     {
-        log->stopwatches[log->nstopwatches].description = (char *)malloc( strlen(description) + 1 );
-        strcpy( log->stopwatches[log->nstopwatches].description, description );
+        log->stopwatches[log->nstopwatches].description = strdup( description );
     }
     else
         log->stopwatches[log->nstopwatches].description = NULL;

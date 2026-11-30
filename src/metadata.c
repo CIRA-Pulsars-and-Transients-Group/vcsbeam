@@ -214,8 +214,7 @@ void vmBindObsData(
     }
 
     // Copy across the data directory
-    vm->datadir = (char *)malloc( strlen( datadir ) + 1 );
-    strcpy( vm->datadir, datadir );
+    vm->datadir = strdup( datadir );
 
     vmGetVoltageMetadata( vm );
 
@@ -294,8 +293,7 @@ void vmBindCalibrationData( vcsbeam_context *vm,
     vm->cal.cal_type     = cal_type;
     vm->cal.picket_fence = picket_fence;
 
-    vm->cal.caldir       = (char *)malloc( strlen( caldir ) + 1 );
-    strcpy( vm->cal.caldir, caldir );
+    vm->cal.caldir = strdup( caldir );
 
     if (picket_fence)
     {
@@ -307,8 +305,7 @@ void vmBindCalibrationData( vcsbeam_context *vm,
 
     if (flags_file != NULL)
     {
-        vm->cal.flags_file   = (char *)malloc( strlen( flags_file ) + 1 );
-        strcpy( vm->cal.flags_file, flags_file );
+        vm->cal.flags_file = strdup( flags_file );
     }
     else
         vm->cal.flags_file = NULL;

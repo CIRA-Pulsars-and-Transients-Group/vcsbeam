@@ -619,13 +619,11 @@ void parse_calibration_correction_file( uint32_t gpstime, calibration *cal )
     {
         if (found)
         {
-            cal->ref_ant = (char *)malloc( strlen(ref_tile_name) + 1 );
-            strcpy( cal->ref_ant, ref_tile_name );
+            cal->ref_ant = strdup( ref_tile_name );
         }
         else
         {
-            cal->ref_ant = (char *)malloc( strlen("NONE") + 1 );
-            strcpy( cal->ref_ant, "NONE" );
+            cal->ref_ant = strdup( "NONE" );
         }
     }
 
