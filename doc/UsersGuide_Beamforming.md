@@ -7,7 +7,7 @@
 To form a tied-array beam with a VCS observation, you will need both
 
  1. the data of the target observation, and
- 2. an MWA calibration solution valid for the time period around which the
+ 1. an MWA calibration solution valid for the time period around which the
     target observation was made.
 
 The following diagram gives an overview of the beamforming pipeline:
@@ -40,6 +40,7 @@ However, there is currently no automated way of running `recombine` on Legacy
 data downloaded with the new ASVO system, and must be done manually.
 
 Summary table for downloading instructions:
+
 | Legacy | MWAX |
 | ------ | ---- |
 | [Documentation](https://wiki.mwatelescope.org/display/MP/Documentation#Documentation-Downloadingdatadownloading) | [Documentation](https://wiki.mwatelescope.org/display/MP/Data+Access) |
@@ -57,7 +58,6 @@ See [the MWA Telescope Wiki][Hyperdrive]. Hyperdrive also has some documentation
 on [its Github main page](https://github.com/MWATelescope/mwa_hyperdrive), and
 [its Github Wiki page](https://github.com/MWATelescope/mwa_hyperdrive/wiki).
 
-
 ________________
 
 ## Beamforming
@@ -65,28 +65,34 @@ ________________
 ________________
 
 ### Setting up
+
 Once the data for the target observation have been downloaded, and a calibration
 solution obtained, the data may be beamformed.
 This is achieved by using the application `make_mwa_tied_array_beam`.
 
 `make_mwa_tied_array_beam` is highly configurable, and the full set of options
 can be seen by running
-```
+
+```Shell
 make_mwa_tied_array_beam -h
 ```
+
 A minimal call requires
+
  1. The metafits file for the target observation,
- 2. The metafits file for the calibration observation,
- 3. The path to the calibration solution,
- 4. A "pointings" file containing a list of RA/Decs.
+ 1. The metafits file for the calibration observation,
+ 1. The path to the calibration solution,
+ 1. A "pointings" file containing a list of RA/Decs.
 
 #### Obtaining metafits files
 
 The metafits files can be obtained via an [MWA Web
 Service](https://wiki.mwatelescope.org/display/MP/Web+Services), e.g.
-```
+
+```Shell
 wget -O <obsid>_metafits.fits http://ws.mwatelescope.org/metadata/fits?obs_id=<obsid>
 ```
+
 where `<obsid>` is a placeholder for the MWA Observation ID.
 For beamforming purposes, the metafits files can be given any arbitrary names.
 
@@ -103,17 +109,20 @@ file](@ref offringafileformat).
 
 The "pointings" file is a text file containing one or more whitespace-separated
 RA/Dec pairs in the format
-```
+
+```Text
 HH:MM:SS.S  DD:MM:SS.S
 HH:MM:SS.S  DD:MM:SS.S
 ...
 ```
+
 Eventually, pulsar names may also be used instead of RAs and Decs, but this is
 not yet supported.
 To find the RA and Dec for one or more specific pulsars, use [the ATNF
 database](https://www.atnf.csiro.au/research/pulsar/psrcat/), or equivalently,
 the `psrcat` utility, e.g.:
-```
+
+```Shell
 psrcat -c "raj decj" -x B0031-07 J0437-4715 | awk '{print $1, $4}' > pointings.txt
 ```
 
@@ -124,7 +133,7 @@ ________________
 VCSBeam currently supports two output file formats:
 
  1. PSRFITS (full Stokes), 10 kHz frequency channels
- 2. VDIF (veamformed voltages), 1.28 MHz frequency channels
+ 1. VDIF (veamformed voltages), 1.28 MHz frequency channels
 
 Whether you choose PSRFITS or VDIF depends on your particular science case.
 Since PSRFITS records **detected** samples, they cannot subsequently be
@@ -266,45 +275,59 @@ The default value is `+0`.
 
 The number of channels processed is equal to the number of MPI processes chosen.
 For example,
-```
+
+```Shell
 mpirun -np 6 make_mwa_tied_array_beam ...
 ```
+
 will process the lowest 6 coarse channels in the observation,
-```
+
+```Shell
 mpirun -np 6 make_mwa_tied_array_beam -f -6 ...
 ```
+
 will process the highest 6 channels, and
-```
+
+```Shell
 mpirun -np 6 make_mwa_tied_array_beam -f 115 ...
 ```
+
 will process channels 115, 116, 117, 118, 119, and 120.
 
 For VDIF output, each coarse channel is written to a separate file, so there is
 no difference between running, e.g.
-```
+
+```Shell
 mpirun -np 24 make_mwa_tied_array_beam -v ...
 ```
+
 and
-```
+
+```Shell
 mpirun -np 1 make_mwa_tied_array_beam -v -f +0 ...
 mpirun -np 1 make_mwa_tied_array_beam -v -f +1 ...
 mpirun -np 1 make_mwa_tied_array_beam -v -f +2 ...
 ...
 ```
+
 However, for PSRFITS output, the coarse channels are spliced together before
 being written out.
 Therefore, running
-```
+
+```Shell
 mpirun -np 24 make_mwa_tied_array_beam -p ...
 ```
+
 will result in a single PSRFITS file with all 24 coarse channels included,
 whereas running
-```
+
+```Shell
 mpirun -np 1 make_mwa_tied_array_beam -p -f +0 ...
 mpirun -np 1 make_mwa_tied_array_beam -p -f +1 ...
 mpirun -np 1 make_mwa_tied_array_beam -p -f +2 ...
 ...
 ```
+
 will result in 24 separate PSRFITS files, one per coarse channel.
 The advantage to running a single multi-process MPI job is that splicing is done
 automatically.
@@ -404,36 +427,42 @@ ________________
 
  1. Get the metafits files for the target observation and the calibration
     observation:
-```
+
+```Shell
 wget -O 1320499816.fits http://ws.mwatelescope.org/metadata/fits?obs_id=1320499816
 wget -O 1320412440.fits http://ws.mwatelescope.org/metadata/fits?obs_id=1320412440
 ```
 
- 2. Generate a pointing file for B0031-07:
-```
+ 1. Generate a pointing file for B0031-07:
+
+```Shell
 psrcat -c "raj decj" -x B0031-07 | awk '{print $1, $4}' > pointings.txt
 ```
+
 which produces the file `pointings.txt`:
-```
+
+```Text
 00:34:08.8703 -07:21:53.409
 ```
 
- 3. The calibration solution was obtained by the method given in the example on
+ 1. The calibration solution was obtained by the method given in the example on
     the [Calibration](@ref usersguidecalibration) page.
-During that process, it was discovered that tile HexE2 needed to be flagged, so
-a file `flagged_tilenames.txt` was created with the following single entry:
-```
-HexE2
-```
+    During that process, it was discovered that tile HexE2 needed to be flagged, so
+    a file `flagged_tilenames.txt` was created with the following single entry:
+
+    ```Text
+    HexE2
+    ```
+
 Otherwise, the solutions already looked good enough, so that no further
 amendments were deemed necessary.
 
- 4. After deciding how much of the data to process, and what I wanted for the
+ 1. After deciding how much of the data to process, and what I wanted for the
     output format, the final
     [make_mwa_tied_array_beam](@ref applicationsmakemwatiedarraybeam) command
     is:
 
-```
+```Shell
 mpirun -np 24 make_mwa_tied_array_beam \      # Use 24 MPI processes to beamform 24 coarse channels and splice them together in the output PSRFITS
     -m 1320499816.fits \                      # The target observation metafits file
     -c 1320412440.fits \                      # The calibration observation metafits file

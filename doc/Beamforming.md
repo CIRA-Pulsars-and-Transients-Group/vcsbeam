@@ -26,10 +26,10 @@ steps:
   1. Generating and applying the calibration Jones matrices to the voltages
      measured at each tile, (i.e. multiplying \f${\bf J}_{a,f}^{-1}\f$ to
      \f${\bf v}_{a,f}\f$),
-  2. Shifting the signals from each tile in time to account for the signal delay
+  1. Shifting the signals from each tile in time to account for the signal delay
      from the look-direction to each tile, due to the geometric layout of the
      MWA tiles ("phasing up"), (i.e. multiplying \f$e^{i\varphi_{a,f}})\f$, and
-  3. Averaging over the tiles.
+  1. Averaging over the tiles.
 
 For some operating modes, VCSBeam also performs *detection*, which means forming
 Stokes parameters, also described below.
@@ -79,7 +79,7 @@ Phasing up refers to the process of accounting for the fact that each antenna
 will "see" an astrophysical signal arriving at a different time due to
 
   1. Its location relative to the source, and
-  2. The different lengths of the cables that connect the antennas to the rest
+  1. The different lengths of the cables that connect the antennas to the rest
      of the system.
 
 Accounting for these time differences can be achieved either by a simple shift
