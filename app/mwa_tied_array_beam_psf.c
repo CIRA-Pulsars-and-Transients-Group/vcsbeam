@@ -94,7 +94,7 @@ int main(int argc, char **argv)
             "# Frequency:            %f MHz\n"
             "#\n"
             "# 1            2            3   4   5   6 |\n"
-            "# RA (hours) | Dec (degs) | Array_factor  |\n",
+            "# RA (hours) | Dec (degs) | Array_factor  |\n"
             "#                         | I | Q | U | V |\n",
             vm.obs_metadata->sched_start_mjd,
             vm.obs_metadata->az_deg, vm.obs_metadata->za_deg,
