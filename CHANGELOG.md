@@ -26,12 +26,37 @@
   than `[N/1]`
 - When MWAX `.sub` files are found only with unpadded channel numbers, the
   number of such files and (up to five of) their names are logged
+- Integer option arguments (`-n`, `-Z`, `-t`, `-S`, `-D`, `-N`, `-X`, `-Y` and
+  the options of `mwa_track_primary_beam_response`) must now be whole numbers
+  in a valid range, and are rejected with an error otherwise, instead of
+  silently becoming 0 (e.g. `-n 4x`). Relative begin times and coarse channels
+  (`+N`/`-N`) are checked in the same way
+- `-T/--nseconds` must be an integer >= 1 in `make_mwa_tied_array_beam`,
+  `make_mwa_incoh_beam` and `fine_pfb_offline`; leaving it out still processes
+  as many seconds as possible
+- String copies, formatting and file reads now respect buffer sizes (findings
+  from cppcheck and flawfinder)
 
 ### Removed
 
 - Support for RTS calibration solutions (including the `-B/--bandpass` option,
   the `CAL_RTS` type and the `rts_flag_ant_to_tilenames.py` utility)
 - The deprecated `mwa_plot_calibration` app
+
+### Fixed
+
+- `-T` was never rejected when it was not positive (the value was unsigned), and
+  in `fine_pfb_offline` the "as many seconds as possible" default wrapped to a
+  huge unsigned number
+- `mwa_tied_array_beam_psf` wrote a stray argument into its header, shifting
+  every printed value (MJD, pointing, frequency) by one and dropping the
+  "I Q U V" header line
+- Declination strings longer than 15 characters (e.g. with many decimal places)
+  overflowed a buffer when parsed
+- The stopwatch report buffer could overflow for stopwatch names shorter than
+  the longest name
+- The read-buffer margin copy used `memcpy` on regions that overlap if the
+  margin is larger than one second of data; it now uses `memmove`
 
 ## v5.6 (2026-03-18)
 
