@@ -145,7 +145,6 @@ void fine_pfb_offline_parse_cmdline( int argc, char **argv, struct fine_pfb_offl
 
     if (argc > 1) {
 
-        int c;
         while (1) {
 
             static struct option long_options[] = {
@@ -162,7 +161,7 @@ void fine_pfb_offline_parse_cmdline( int argc, char **argv, struct fine_pfb_offl
             };
 
             int option_index = 0;
-            c = getopt_long( argc, argv,
+            int c = getopt_long( argc, argv,
                              "A:b:d:f:hm:n:T:VZ:",
                              long_options, &option_index);
             if (c == -1)

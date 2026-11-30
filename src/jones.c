@@ -41,13 +41,11 @@ void vmSetPolIdxLists( vcsbeam_context *vm )
 {
     // Go through the rf_inputs and construct the lookup table for the antennas
     unsigned int ninputs = vm->obs_metadata->num_rf_inputs;
-    unsigned int ant;
     unsigned int i;
-    char pol;
     for (i = 0; i < ninputs; i++)
     {
-        ant = vm->obs_metadata->rf_inputs[i].ant;
-        pol = *(vm->obs_metadata->rf_inputs[i].pol);
+        unsigned int ant = vm->obs_metadata->rf_inputs[i].ant;
+        char pol = *(vm->obs_metadata->rf_inputs[i].pol);
 
         // As written in the documentation, the polarisation identified by
         // 'X' in the metafits file is the N-S-aligned, or 'Q' dipole,

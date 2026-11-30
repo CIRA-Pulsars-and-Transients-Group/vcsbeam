@@ -159,7 +159,6 @@ void populate_spliced_psrfits_header(
     pf->sub.dat_weights = (float *)malloc(sizeof(float) * pf->hdr.nchan);
 
     int i; // idx into dat_freqs
-    int iF, iC; // mwalib (i)dxs for (F)ine and (C)oarse channels
     uint32_t start_hz = vm->obs_metadata->metafits_coarse_chans[first_coarse_chan_idx].chan_start_hz;
 
     for (i = 0 ; i < pf->hdr.nchan; i++)
@@ -172,8 +171,8 @@ void populate_spliced_psrfits_header(
          * coarse channel" number, we are only ever concerned with the fine channel additions
          * in this loop.
          */
-        iC = i / vm->nfine_chan;
-        iF = (iC * vm->nfine_chan) + (i % vm->nfine_chan);
+        int iC = i / vm->nfine_chan; // mwalib (i)dx for the (C)oarse channel
+        int iF = (iC * vm->nfine_chan) + (i % vm->nfine_chan);
         pf->sub.dat_freqs[i] = (start_hz + iF*fine_chan_width) * 1e-6;
         pf->sub.dat_weights[i] = 1.0;
     }

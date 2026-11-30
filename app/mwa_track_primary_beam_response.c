@@ -237,7 +237,6 @@ void mwa_track_primary_beam_response_parse_cmdline(
 
     if (argc > 1)
     {
-        int c;
         while (1)
         {
             static struct option long_options[] = {
@@ -257,7 +256,7 @@ void mwa_track_primary_beam_response_parse_cmdline(
             };
 
             int option_index = 0;
-            c = getopt_long( argc, argv, "c:d:D:ehm:o:Pr:R:S:t:T:", long_options, &option_index);
+            int c = getopt_long( argc, argv, "c:d:D:ehm:o:Pr:R:S:t:T:", long_options, &option_index);
 
             if (c == -1)
                 break;

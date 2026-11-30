@@ -193,7 +193,6 @@ void mwa_tied_array_beam_psf_parse_cmdline(
 
     if (argc > 1)
     {
-        int c;
         while (1)
         {
             static struct option long_options[] = {
@@ -212,7 +211,7 @@ void mwa_tied_array_beam_psf_parse_cmdline(
             };
 
             int option_index = 0;
-            c = getopt_long( argc, argv, "d:D:f:hm:o:r:R:x:X:y:Y:", long_options, &option_index);
+            int c = getopt_long( argc, argv, "d:D:f:hm:o:r:R:x:X:y:Y:", long_options, &option_index);
 
             if (c == -1)
                 break;

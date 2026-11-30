@@ -58,11 +58,10 @@ int get_stopwatch_idx( logger *log, const char *stopwatch_name )
  */
 int get_stopwatch_max_name_length( logger *log )
 {
-    int length, max_length = 0;
-    int idx;
-    for (idx = 0; idx < log->nstopwatches; idx++)
+    int max_length = 0;
+    for (int idx = 0; idx < log->nstopwatches; idx++)
     {
-        length = strlen( log->stopwatches[idx].name );
+        int length = strlen( log->stopwatches[idx].name );
         if (length > max_length)
             max_length = length;
     }

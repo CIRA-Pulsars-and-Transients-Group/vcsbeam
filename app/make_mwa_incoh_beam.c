@@ -237,7 +237,6 @@ void make_incoh_beam_parse_cmdline(
 
     if (argc > 1)
     {
-        int c;
         while (1)
         {
             static struct option long_options[] = {
@@ -254,7 +253,7 @@ void make_incoh_beam_parse_cmdline(
             };
 
             int option_index = 0;
-            c = getopt_long( argc, argv,
+            int c = getopt_long( argc, argv,
                              "b:d:f:hm:o:S:T:VZ:",
                              long_options, &option_index);
             if (c == -1)
