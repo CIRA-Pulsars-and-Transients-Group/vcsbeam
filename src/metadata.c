@@ -1881,7 +1881,7 @@ void vmParsePointingFile( vcsbeam_context *vm, const char *filename )
     // The RAs and Decs are expected to be whitespace-delimited
     int nwords = 0;
     char word[64];
-    while (fscanf( f, "%s", word ) != EOF)
+    while (fscanf( f, "%63s", word ) != EOF)
         nwords++;
 
     // Check that we have an even number of words (they should be in RA/Dec pairs)
@@ -1903,7 +1903,7 @@ void vmParsePointingFile( vcsbeam_context *vm, const char *filename )
         char ra_str[64], dec_str[64];
 
         // Read in the next Ra/Dec pair
-        fscanf( f, "%s %s", ra_str, dec_str );
+        fscanf( f, "%63s %63s", ra_str, dec_str );
 
         // Parse them and make them decimal
         vm->ras_hours[p] = parse_ra( ra_str );
