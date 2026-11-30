@@ -287,7 +287,8 @@ static void open_hyperdrive_file_for_coarse_chan( int nfiles, char **files,
             *first = i0;
             *nchan = n;
             *flags = (unsigned char *)malloc( n );
-            memcpy( *flags, flag + i0, n );
+            // (flag + i0 .. + n is within the table: n counts rows from i0 onwards)
+            memcpy( *flags, flag + i0, n ); // flawfinder: ignore
             free( flag );
             return;
         }
