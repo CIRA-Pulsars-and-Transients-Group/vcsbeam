@@ -1013,7 +1013,7 @@ void read_next_second_from_buffer(vcsbeam_context *vm,
         vmsb->capacity = vm->seconds_per_file * (desired_seconds_in_buffer / vm->seconds_per_file);
         size_t total_bytes = vm->bytes_per_second * vmsb->capacity;
        
-        sprintf(vm->log_message, "read_next_second_from_buffer: will allocate %.4f GiB for 'seconds_buffer', "
+        snprintf(vm->log_message, sizeof(vm->log_message), "read_next_second_from_buffer: will allocate %.4f GiB for 'seconds_buffer', "
             "corresponding to %lu seconds.", (total_bytes / (1024.0f * 1024.0f * 1024.0f)), vmsb->capacity);
         logger_message(vm->log, vm->log_message);
         
@@ -1033,7 +1033,7 @@ void read_next_second_from_buffer(vcsbeam_context *vm,
         size_t n_timesteps_to_read = seconds_to_read / vm->seconds_per_file;
         size_t end_timestep_idx = vmsb->current_timestep_idx + n_timesteps_to_read;
         size_t read_size = ((size_t) vm->bytes_per_second) * vm->seconds_per_file;
-        sprintf(vm->log_message, "read_next_second_from_buffer: will now read %zu seconds into the buffer.\n", seconds_to_read);
+        snprintf(vm->log_message, sizeof(vm->log_message), "read_next_second_from_buffer: will now read %zu seconds into the buffer.\n", seconds_to_read);
         logger_message(vm->log, vm->log_message);
         // Read multiple (file) timesteps in parallel using OpenMP
         #pragma omp parallel for schedule(static)
@@ -1088,7 +1088,7 @@ vm_error vmReadNextSecond( vcsbeam_context *vm )
     vm->v->locked = true;
 
     int coarse_chan_idx = vm->coarse_chan_idxs_to_process[0];
-    sprintf( vm->log_message, "--- Processing GPS second %lu [%lu/%lu], Coarse channel %lu [%d/%d] ---",
+    snprintf( vm->log_message, sizeof(vm->log_message), "--- Processing GPS second %lu [%lu/%lu], Coarse channel %lu [%d/%d] ---",
                 gps_second,
                 timestep_idx+1,
                 ntimesteps,

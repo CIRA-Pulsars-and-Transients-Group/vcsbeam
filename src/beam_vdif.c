@@ -158,7 +158,7 @@ void vmPopulateVDIFHeader(
         double           sec_offset )
 {
     // Write log message
-    sprintf( vm->log_message, "Preparing headers for output (receiver channel %lu)",
+    snprintf( vm->log_message, sizeof(vm->log_message), "Preparing headers for output (receiver channel %lu)",
             vm->obs_metadata->metafits_coarse_chans[vm->coarse_chan_idxs_to_process[0]].rec_chan_number );
     logger_timed_message( vm->log, vm->log_message );
 

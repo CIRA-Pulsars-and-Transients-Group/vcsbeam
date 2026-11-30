@@ -683,7 +683,7 @@ void vmApplyCalibrationCorrections( vcsbeam_context *vm )
     // Report on what's being done, if requested
     if (apply_ref_ant | apply_zero_PQ_and_QP | apply_phase_slope)
     {
-        sprintf( vm->log_message, "Applying calibration solution corrections to coarse channel %d", coarse_chan_idx );
+        snprintf( vm->log_message, sizeof(vm->log_message), "Applying calibration solution corrections to coarse channel %d", coarse_chan_idx );
         logger_timed_message( vm->log, vm->log_message );
     }
 
@@ -704,7 +704,7 @@ void vmApplyCalibrationCorrections( vcsbeam_context *vm )
 
     if (apply_phase_slope)
     {
-        sprintf( vm->log_message, "    Applying phase slope %e*FREQ + %e (rad) to PP", vm->cal.phase_slope, vm->cal.phase_offset );
+        snprintf( vm->log_message, sizeof(vm->log_message), "    Applying phase slope %e*FREQ + %e (rad) to PP", vm->cal.phase_slope, vm->cal.phase_offset );
         logger_timed_message( vm->log, vm->log_message );
     }
     else

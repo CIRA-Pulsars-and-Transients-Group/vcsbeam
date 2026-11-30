@@ -126,7 +126,7 @@ int main(int argc, char **argv)
     // Now fine sample rate should be nsamples per second
     if (vm->fine_sample_rate % vm->ds_factor != 0)
     {
-        sprintf( vm->log_message, "Invalid downsampling factor %u for "
+        snprintf( vm->log_message, sizeof(vm->log_message), "Invalid downsampling factor %u for "
                 "fine sample rate of %u! Setting downsampling rate to 1",
                 vm->ds_factor, vm->fine_sample_rate);
         logger_timed_message( vm->log, vm->log_message );
