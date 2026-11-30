@@ -56,9 +56,6 @@ void vmLoadOffringaSolution( vcsbeam_context *vm )
     uint32_t nChan;
     uintptr_t interp_factor;
 
-    // Make another dummy matrix for reading in
-    gpuDoubleComplex Dread[nvispol];
-
     fseek(fp, 16, SEEK_SET);
     fread(&intervalCount,     sizeof(uint32_t), 1, fp);
     fread(&antennaCount,      sizeof(uint32_t), 1, fp);
@@ -152,35 +149,33 @@ void vmLoadOffringaSolution( vcsbeam_context *vm )
 
 
     // Iterate through antennas and channels
-    uint32_t ant; // The antenna number (as defined in metafits "Antenna")
-    uint32_t i;   // Just a dummy index into the metafits array of rf_inputs
-    uint32_t ch;  // (Fine) channel number (within given coarse channel)
-    uint32_t Ch;  // (Fine) channel number (within total set of channels)
-    uint32_t vch; // (Fine) channel number (within coarse channel in voltage obs)
     uint32_t Interval = 0;  // Only use the first interval
-    long fpos; // Position within the gains file
-    uintptr_t d_idx; // Idx into the D array
-    Rfinput *rfinput = NULL;
 
-    for (i = 0; i < ninput; i++)
+    // i is just a dummy index into the metafits array of rf_inputs
+    for (uint32_t i = 0; i < ninput; i++)
     {
         // We only need information for each antenna, so skip one of the pols
-        rfinput = &(vm->cal_metadata->rf_inputs[i]);
+        Rfinput *rfinput = &(vm->cal_metadata->rf_inputs[i]);
         if (*(rfinput->pol) == 'Y')
             continue;
 
-        // Get the antenna number
-        ant = rfinput->ant;
+        // Get the antenna number (as defined in metafits "Antenna")
+        uint32_t ant = rfinput->ant;
 
         // Loop over channels
-        for (ch = 0; ch < nchan; ch++)
+        // (ch is the fine channel number within the given coarse channel)
+        for (uint32_t ch = 0; ch < nchan; ch++)
         {
+            // Make another dummy matrix for reading in
+            gpuDoubleComplex Dread[nvispol];
+
             // Translate from "fine channel number within coarse channel"
             // to "fine channel number within whole observation"
-            Ch = ch + coarse_chan_idx * nchan;
+            uint32_t Ch = ch + coarse_chan_idx * nchan;
 
             // Move the file pointer to the correct place
-            fpos = OFFRINGA_HEADER_SIZE_BYTES +
+            // (the position within the gains file)
+            long fpos = OFFRINGA_HEADER_SIZE_BYTES +
                 Interval * (nant * nChan * JONES_SIZE_BYTES) +
                 ant      *        (nChan * JONES_SIZE_BYTES) +
                 Ch       *                (JONES_SIZE_BYTES);
@@ -200,10 +195,12 @@ void vmLoadOffringaSolution( vcsbeam_context *vm )
                 memset( Dread, 0, JONES_SIZE_BYTES );
 
             // Copy this matrix into every corresponding "voltage" fine channel
-            for (vch = ch*interp_factor; vch < (ch + 1)*interp_factor; vch++)
+            // (vch is the fine channel number within the coarse channel in the
+            // voltage observation)
+            for (uint32_t vch = ch*interp_factor; vch < (ch + 1)*interp_factor; vch++)
             {
-                // Get the destination index
-                d_idx = D_IDX(ant,vch,0,0,vcs_nchan,nantpol);
+                // Get the destination index into the D array
+                uintptr_t d_idx = D_IDX(ant,vch,0,0,vcs_nchan,nantpol);
 
                 // Copy it across
                 cp2x2( Dread, &(vm->D[d_idx]) );
@@ -439,7 +436,6 @@ void vmLoadHyperdriveSolution( vcsbeam_context *vm )
     check_fits_status( status, filename, "no SOLUTIONS HDU" );
 
     double *buf = (double *)malloc( nchan * NDBL_PER_JONES * sizeof(double) );
-    gpuDoubleComplex Dread[nvispol];
     const long timeblock = 0;
 
     for (uint32_t i = 0; i < ninput; i++)
@@ -466,6 +462,7 @@ void vmLoadHyperdriveSolution( vcsbeam_context *vm )
 
         for (long ch = 0; ch < nchan; ch++)
         {
+            gpuDoubleComplex Dread[nvispol];
             double *J = buf + ch*NDBL_PER_JONES;
             int bad = (tile_flag[row] != 0) || (chan_flag[ch] != 0);
             for (int k = 0; k < NDBL_PER_JONES; k++)
@@ -583,9 +580,8 @@ void parse_calibration_correction_file( uint32_t gpstime, calibration *cal )
     }
 
     // Values to be read in
-    uint32_t from, to;
-    double slope = 0.0, slope_tmp; // rad/Hz
-    double offset = 0.0, offset_tmp; // rad
+    double slope = 0.0; // rad/Hz
+    double offset = 0.0; // rad
     char ref_tile_name[32];
     bool found = false;
 
@@ -597,6 +593,9 @@ void parse_calibration_correction_file( uint32_t gpstime, calibration *cal )
             continue;
 
         // Parse the line
+        uint32_t from, to;
+        double slope_tmp;  // rad/Hz
+        double offset_tmp; // rad
         if (sscanf( buffer, "%u %u %lf %lf %s", &from, &to, &slope_tmp, &offset_tmp, ref_tile_name ) != 5)
         {
             fprintf( stderr, "error: parse_calibration_correction_file: cannot parse line \"%s\"",
@@ -721,48 +720,44 @@ void vmApplyCalibrationCorrections( vcsbeam_context *vm )
     // where
     //     phi = slope*freq + offset
 
-    double          phi; // rad
-    gpuDoubleComplex z;   // complex phase
-
-    long int freq_ch; // Hz
     long int frequency  = vm->obs_metadata->metafits_coarse_chans[coarse_chan_idx].chan_start_hz; // Hz
     int      chan_width = vm->obs_metadata->coarse_chan_width_hz / vm->nfine_chan;
-
-    uintptr_t d_idx, dref_idx;
 
     uintptr_t nant    = vm->obs_metadata->num_ants;
     uintptr_t nantpol = vm->obs_metadata->num_ant_pols; // = 2 (P, Q)
     uintptr_t nchan   = vm->nfine_chan;
 
-    // A temporary copy of the reference antenna matrix, so that we don't clobber it midway
-    // through this operation!
-    gpuDoubleComplex Dref[nantpol*nantpol];
-
     // Go through all the antennas and divide the phases by the reference antenna
-    uintptr_t ant, ch;
-    for (ch = 0; ch < nchan; ch++)
+    for (uintptr_t ch = 0; ch < nchan; ch++)
     {
+        // A temporary copy of the reference antenna matrix, so that we don't clobber it midway
+        // through this operation!
+        gpuDoubleComplex Dref[nantpol*nantpol];
+
+        // The complex phase (only used if the phase slope is being applied)
+        gpuDoubleComplex z = make_gpuDoubleComplex( 1.0, 0.0 );
+
         if (apply_ref_ant)
         {
             // Make a copy of the reference Jones matrix for this channel
             // reference antenna and channel
-            dref_idx = D_IDX(Aref->ant,ch,0,0,nchan,nantpol);
+            uintptr_t dref_idx = D_IDX(Aref->ant,ch,0,0,nchan,nantpol);
             cp2x2( &(vm->D[dref_idx]), Dref );
         }
 
         if (apply_phase_slope)
         {
             // Convert the slope and offset into a complex phase
-            freq_ch = frequency + ch*chan_width;                // The frequency of this fine channel (Hz)
-            phi = vm->cal.phase_slope*freq_ch + vm->cal.phase_offset; // (rad)
+            long int freq_ch = frequency + ch*chan_width;       // The frequency of this fine channel (Hz)
+            double phi = vm->cal.phase_slope*freq_ch + vm->cal.phase_offset; // (rad)
             z = make_gpuDoubleComplex( cos(phi), sin(phi) );
         }
 
-        for (ant = 0; ant < nant; ant++)
+        for (uintptr_t ant = 0; ant < nant; ant++)
         {
             // A pointer to the (first element of) the Jones matrix for this
             // antenna and channel
-            d_idx = D_IDX(ant,ch,0,0,nchan,nantpol);
+            uintptr_t d_idx = D_IDX(ant,ch,0,0,nchan,nantpol);
 
             // Divide through a reference antenna...
             if (apply_ref_ant)
@@ -821,8 +816,7 @@ void vmParseFlaggedTilenamesFile( char *filename, calibration *cal )
     // Rewind to the beginning of the file, and this time read them into
     // the calibration struct
     rewind( f );
-    int i;
-    for (i = 0; i < cal->nflags; i++)
+    for (int i = 0; i < cal->nflags; i++)
         fscanf( f, "%ms", &(cal->flagged_tilenames[i]) );
 
     // Close the file
@@ -840,8 +834,7 @@ void vmParseFlaggedTilenamesFile( char *filename, calibration *cal )
  */
 bool tilename_is_flagged( char *tilename, calibration *cal )
 {
-    int i;
-    for (i = 0; i < cal->nflags; i++)
+    for (int i = 0; i < cal->nflags; i++)
     {
         if (strcmp( tilename, cal->flagged_tilenames[i] ) == 0) // A match!
         {
@@ -879,24 +872,20 @@ void vmSetCustomTileFlags( vcsbeam_context *vm )
         Zero[i] = make_gpuDoubleComplex( 0.0, 0.0 );
 
     // Loop through the tilenames listed in the calibration struct
-    char     *tilename; // The tilename in question
-    Antenna  *Ant;      // The Antenna struct for a given tilename
-    uint32_t  ant;      // The corresponding antenna number
     uintptr_t nchan   = vm->obs_metadata->num_volt_fine_chans_per_coarse;
     uintptr_t nantpol = vm->obs_metadata->num_ant_pols; // = 2 (P, Q)
-    uintptr_t ch;       // A particular fine channel
-    uintptr_t d_idx;    // Idx into the D array
 
     for (i = 0; i < vm->cal.nflags; i++)
     {
         // Pointer to the tilename in question
-        tilename = vm->cal.flagged_tilenames[i];
+        char *tilename = vm->cal.flagged_tilenames[i];
 
         if (!tilename_is_flagged( tilename, &vm->cal ))
             continue;
 
         // Find the corresponding antenna in the observation
-        Ant = find_antenna_by_name( vm->obs_metadata, tilename );
+        // (the Antenna struct for the given tilename)
+        Antenna *Ant = find_antenna_by_name( vm->obs_metadata, tilename );
         if (Ant == NULL)
         {
             // No antenna with that name was found, so issue a warning
@@ -906,13 +895,13 @@ void vmSetCustomTileFlags( vcsbeam_context *vm )
             logger_message( vm->log, vm->log_message );
             continue;
         }
-        ant = Ant->ant;
+        uint32_t ant = Ant->ant; // The corresponding antenna number
 
         // Loop through the fine channels
-        for (ch = 0; ch < nchan; ch++)
+        for (uintptr_t ch = 0; ch < nchan; ch++)
         {
             // Get the index into the D array
-            d_idx = D_IDX(ant,ch,0,0,nchan,nantpol);
+            uintptr_t d_idx = D_IDX(ant,ch,0,0,nchan,nantpol);
 
             // Set it to zero
             cp2x2( Zero, &(vm->D[d_idx]) );
