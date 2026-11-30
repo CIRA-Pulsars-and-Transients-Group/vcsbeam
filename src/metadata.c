@@ -1368,12 +1368,13 @@ void vmCreateFilenames( vcsbeam_context *vm )
             // MWAX .sub files may or may not have the channel number zero-padded.
             // Prefer mwalib's (padded) name, but fall back to the unpadded one
             // if that is what is actually on disk.
-            if (access( vm->filenames[f_idx], F_OK ) != 0)
+            // (access() is only an existence probe; mwalib opens the file later)
+            if (access( vm->filenames[f_idx], F_OK ) != 0) // flawfinder: ignore
             {
                 char alt[MAX_COMMAND_LENGTH];
                 int rec_chan = vm->obs_metadata->metafits_coarse_chans[c_idx].rec_chan_number;
                 if (unpadded_chan_filename( vm->filenames[f_idx], rec_chan, alt, sizeof(alt) ) &&
-                        access( alt, F_OK ) == 0)
+                        access( alt, F_OK ) == 0) // flawfinder: ignore
                 {
                     snprintf( vm->filenames[f_idx], MAX_COMMAND_LENGTH, "%s", alt );
                     is_unpadded[f_idx] = true;
