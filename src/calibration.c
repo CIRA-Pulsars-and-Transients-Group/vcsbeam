@@ -689,7 +689,7 @@ void vmApplyCalibrationCorrections( vcsbeam_context *vm )
 
     if (apply_ref_ant)
     {
-        sprintf( vm->log_message, "    Using tile %s as reference tile for rotating phases", vm->cal.ref_ant );
+        snprintf( vm->log_message, sizeof(vm->log_message), "    Using tile %s as reference tile for rotating phases", vm->cal.ref_ant );
         logger_timed_message( vm->log, vm->log_message );
     }
     else
@@ -885,7 +885,7 @@ void vmSetCustomTileFlags( vcsbeam_context *vm )
         {
             // No antenna with that name was found, so issue a warning
             // and continue
-            sprintf( vm->log_message, "Warning: Tile '%s' (listed in '%s') "
+            snprintf( vm->log_message, sizeof(vm->log_message), "Warning: Tile '%s' (listed in '%s') "
                     "not found\n", tilename, vm->cal.flags_file );
             logger_message( vm->log, vm->log_message );
             continue;

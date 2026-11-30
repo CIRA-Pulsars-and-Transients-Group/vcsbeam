@@ -111,8 +111,11 @@ void write_stopwatch_stats_str( logger *log, logger_stopwatch *sw, int pad_size 
     if (pad_size == 0)
         pad_size = strlen( sw->name );
 
-    char report[56 + strlen(sw->name)];
-    sprintf( report, "Stopwatch %-*s: "
+    // The name is padded to (at least) pad_size characters
+    size_t name_len = strnlen( sw->name, STOPWATCH_NAME_MAX_LENGTH );
+    size_t field_len = ((size_t)pad_size > name_len ? (size_t)pad_size : name_len);
+    char report[56 + field_len];
+    snprintf( report, sizeof(report), "Stopwatch %-*s: "
             "Total = %.3lf s,  Mean = %.3lf +/- %.3lf",
             pad_size,
             sw->name,

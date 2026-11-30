@@ -1863,7 +1863,7 @@ void get_mwalib_version( char *version_str )
 void vmParsePointingFile( vcsbeam_context *vm, const char *filename )
 {
     // Print a log message
-    sprintf( vm->log_message, "Reading pointings file %s", filename );
+    snprintf( vm->log_message, sizeof(vm->log_message), "Reading pointings file %s", filename );
     logger_timed_message( vm->log, vm->log_message );
 
     // Open the file for reading
@@ -1939,7 +1939,7 @@ void vmReportPerformanceStats( vcsbeam_context *vm )
  */
 void vmPrintTitle( vcsbeam_context *vm, const char *title )
 {
-    sprintf( vm->log_message, "------- VCSBeam (%s): %s -------",
+    snprintf( vm->log_message, sizeof(vm->log_message), "------- VCSBeam (%s): %s -------",
             VCSBEAM_VERSION, title );
     logger_message( vm->log, vm->log_message );
 }

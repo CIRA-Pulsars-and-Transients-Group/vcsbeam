@@ -143,7 +143,7 @@ int main(int argc, char **argv)
     char mwalib_version[32];
     get_mwalib_version( mwalib_version );
 
-    sprintf( vm->log_message, "Creating metafits and voltage contexts via MWALIB (v%s)",
+    snprintf( vm->log_message, sizeof(vm->log_message), "Creating metafits and voltage contexts via MWALIB (v%s)",
             mwalib_version );
     logger_timed_message( vm->log, vm->log_message );
 
