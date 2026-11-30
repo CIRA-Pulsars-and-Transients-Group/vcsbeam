@@ -1089,7 +1089,7 @@ vm_error vmReadNextSecond( vcsbeam_context *vm )
     vm->v->locked = true;
 
     int coarse_chan_idx = vm->coarse_chan_idxs_to_process[0];
-    sprintf( vm->log_message, "--- Processing GPS second %ld [%lu/%lu], Coarse channel %lu [%d/%d] ---",
+    sprintf( vm->log_message, "--- Processing GPS second %lu [%lu/%lu], Coarse channel %lu [%d/%d] ---",
                 gps_second,
                 timestep_idx+1,
                 ntimesteps,
