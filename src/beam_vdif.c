@@ -209,7 +209,7 @@ void vmPopulateVDIFHeader(
         setVDIFFrameMJDSec( &vm->vhdr, mjdsec );
         setVDIFFrameNumber( &vm->vhdr, 0 );
 
-        strcpy( vm->vf[p].exp_name, vm->obs_metadata->project_id );
+        snprintf( vm->vf[p].exp_name, sizeof(vm->vf[p].exp_name), "%s", vm->obs_metadata->project_id );
         snprintf( vm->vf[p].scan_name, 17, "%d", vm->obs_metadata->obs_id );
 
         vm->vf[p].b_scales   = (float *)malloc( sizeof(float) * vm->vf[p].nchan );
