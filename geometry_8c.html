@@ -83,6 +83,7 @@ $(function() {
 <code>#include &lt;stdio.h&gt;</code><br />
 <code>#include &lt;time.h&gt;</code><br />
 <code>#include &lt;math.h&gt;</code><br />
+<code>#include &lt;ctype.h&gt;</code><br />
 <code>#include &lt;mwalib.h&gt;</code><br />
 <code>#include &lt;star/pal.h&gt;</code><br />
 <code>#include &lt;star/palmac.h&gt;</code><br />
@@ -115,9 +116,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a02b83016499e45a0f970c349bc866dcc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="geometry_8c.html#a02b83016499e45a0f970c349bc866dcc">calc_beam_geom</a> (double ras_hours, double decs_degs, double mjd, beam_geom *bg)</td></tr>
 <tr class="memdesc:a02b83016499e45a0f970c349bc866dcc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Populates a <code>beam_geom</code> struct with pointing information derived from a given set of RAs, Decs, and MJDs.  <a href="geometry_8c.html#a02b83016499e45a0f970c349bc866dcc">More...</a><br /></td></tr>
 <tr class="separator:a02b83016499e45a0f970c349bc866dcc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aaa2984696defc033c512894674aac97b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="geometry_8c.html#aaa2984696defc033c512894674aac97b">dec2hms</a> (char *out, double in, int sflag)</td></tr>
-<tr class="memdesc:aaa2984696defc033c512894674aac97b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a decimal RA to the format "HH:MM:SS.S".  <a href="geometry_8c.html#aaa2984696defc033c512894674aac97b">More...</a><br /></td></tr>
-<tr class="separator:aaa2984696defc033c512894674aac97b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7ff654e16bd57ed4132bc7a1ffd1b64d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="geometry_8c.html#a7ff654e16bd57ed4132bc7a1ffd1b64d">dec2hms</a> (char *out, size_t outsize, double in, int sflag)</td></tr>
+<tr class="memdesc:a7ff654e16bd57ed4132bc7a1ffd1b64d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a decimal RA to the format "HH:MM:SS.S".  <a href="geometry_8c.html#a7ff654e16bd57ed4132bc7a1ffd1b64d">More...</a><br /></td></tr>
+<tr class="separator:a7ff654e16bd57ed4132bc7a1ffd1b64d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa953d4605eeee44e39f62dbc4e3beca6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="geometry_8c.html#aa953d4605eeee44e39f62dbc4e3beca6">mjd2lst</a> (double mjd, double *lst)</td></tr>
 <tr class="memdesc:aa953d4605eeee44e39f62dbc4e3beca6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert MJD to LST.  <a href="geometry_8c.html#aa953d4605eeee44e39f62dbc4e3beca6">More...</a><br /></td></tr>
 <tr class="separator:aa953d4605eeee44e39f62dbc4e3beca6"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -314,8 +315,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aaa2984696defc033c512894674aac97b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaa2984696defc033c512894674aac97b">&#9670;&nbsp;</a></span>dec2hms()</h2>
+<a id="a7ff654e16bd57ed4132bc7a1ffd1b64d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ff654e16bd57ed4132bc7a1ffd1b64d">&#9670;&nbsp;</a></span>dec2hms()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -325,6 +326,12 @@ Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype">char *&#160;</td>
           <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>outsize</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -350,13 +357,14 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">out</td><td>A buffer for the output string </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">outsize</td><td>The size of <code>out</code>, in bytes </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">in</td><td>The decimal RA </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">sflag</td><td>Whether to include a leading '+'</td></tr>
   </table>
   </dd>
 </dl>
-<p>The <code>out</code> buffer must already be allocated.</p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000019">Todo:</a></b></dt><dd>Figure out whether <a class="el" href="geometry_8c.html#aaa2984696defc033c512894674aac97b" title="Converts a decimal RA to the format &quot;HH:MM:SS.S&quot;.">dec2hms()</a> is <em>actually</em> just for RAs, or whether it is more general than that (and, if so, change the name to reflect this). </dd></dl>
+<p>The <code>out</code> buffer must already be allocated. The output is truncated if it does not fit.</p>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000019">Todo:</a></b></dt><dd>Figure out whether <a class="el" href="geometry_8c.html#a7ff654e16bd57ed4132bc7a1ffd1b64d" title="Converts a decimal RA to the format &quot;HH:MM:SS.S&quot;.">dec2hms()</a> is <em>actually</em> just for RAs, or whether it is more general than that (and, if so, change the name to reflect this). </dd></dl>
 
 </div>
 </div>

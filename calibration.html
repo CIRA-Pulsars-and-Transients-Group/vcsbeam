@@ -74,8 +74,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="toc"><h3>Table of Contents</h3>
-<ul><li class="level1"><a href="#autotoc_md10">Obtaining the instrumental gains</a><ul><li class="level2"><a href="#rts">Real Time System (RTS)</a></li>
-<li class="level2"><a href="#hyperdrive">Hyperdrive</a></li>
+<ul><li class="level1"><a href="#autotoc_md10">Obtaining the instrumental gains</a><ul><li class="level2"><a href="#hyperdrive">Hyperdrive</a></li>
 </ul>
 </li>
 <li class="level1"><a href="#autotoc_md11">Obtaining the primary beam model</a><ul><li class="level2"><a href="#hyperbeam">Hyperbeam</a></li>
@@ -97,33 +96,18 @@ $(function() {
 <p>Following <a href="https://www.cambridge.org/core/journals/publications-of-the-astronomical-society-of-australia/article/calibration-and-stokes-imaging-with-full-embedded-element-primary-beam-model-for-the-murchison-widefield-array/FBA84B9EB94000BD6258A8F75840C476#">Sokolowski et al., 2017</a>, \({\bf J}\) is calculated as the matrix product of two different matrices, </p><p class="formulaDsp">
 \[ {\bf J} = {\bf D}{\bf B}, \]
 </p>
-<p> where</p><ul>
+<p> where</p>
+<ul>
 <li>\({\bf D}\) represents the (direction independent) instrumental gains, and</li>
-<li>\({\bf B}\) represents the (direction dependent) tile beam response. \({\bf D}\) is obtained either from the Real Time System, or Hyperdrive. \({\bf B}\) is obtained from Hyperbeam.</li>
+<li><p class="startli">\({\bf B}\) represents the (direction dependent) tile beam response.</p>
+<p class="startli">\({\bf D}\) is obtained from Hyperdrive. \({\bf B}\) is obtained from Hyperbeam.</p>
+</li>
 </ul>
 <h1><a class="anchor" id="autotoc_md10"></a>
 Obtaining the instrumental gains</h1>
-<h2><a class="anchor" id="rts"></a>
-Real Time System (RTS)</h2>
-<p>The RTS is one of the pieces of software that can be used to generate calibration solutions for a VCS observation. The solutions are given in two sets of files, called "DI_JonesMatrices_nodeCCC.dat" (hereafter, DIJones) and `&lsquo;BandpassCalibration_nodeCCC.dat&rsquo;' (hereafter, Bandpass), where CCC represents a coarse channel index. The DIJones files contain both the Jones matrices for each tile for the given coarse channel, \({\bf J}_d\), as well as the beam response matrix that was used by the RTS during calibration, \({\bf B}_\text{cal}\). To get the calibration solutions for the fine channels, one must multiply \({\bf J}_d\) on the right by the matrices in the Bandpass files, \({\bf J}_b\).</p>
-<p>The bases of these matrices are as follows: </p><p class="formulaDsp">
-\begin{align*} {\bf J}_d &amp;= \begin{bmatrix} J_{px} &amp; J_{py} \\ J_{qx} &amp; J_{qy} \end{bmatrix}, &amp; {\bf J}_b &amp;= \begin{bmatrix} J_{px} &amp; J_{py} \\ J_{qx} &amp; J_{qy} \end{bmatrix}, &amp; {\bf B}_\text{cal} &amp;= \begin{bmatrix} B_{px} &amp; B_{py} \\ B_{qx} &amp; B_{qy} \end{bmatrix}. \end{align*}
-</p>
-<p> If you want to apply these calibration solutions to the same observation (an in particular, to the same calibrator source), then you can set </p><p class="formulaDsp">
-\[ {\bf J} = {\bf J}_d \]
-</p>
-<p> for coarse channel approximations, or, for the fine channel solutions, </p><p class="formulaDsp">
-\[ {\bf J} = {\bf J}_d {\bf J}_b \]
-</p>
-<p> If the calibration solution is to be applied to a different observation (in a different part of the sky), or even to a separate different direction in the same observation, then the instrumental gains must be reconstructed by factoring out the beam response: </p><p class="formulaDsp">
-\[ {\bf D} = {\bf J}{\bf B}_\text{cal}^{-1}. \]
-</p>
-<p> The resulting instrumental gains matrix is in the basis </p><p class="formulaDsp">
-\[ {\bf D} = \begin{bmatrix} D_{pp} &amp; D_{pq} \\ D_{qp} &amp; D_{qq} \end{bmatrix}. \]
-</p>
 <h2><a class="anchor" id="hyperdrive"></a>
 Hyperdrive</h2>
-<p>Hyperdrive is the faster, better successor to the RTS. Hyperdrive can output the instrumental gains matrices (per tile per fine channel) in the "Offringa" format, described in <a href="#offringa">Offringa format</a>. The matrices are in the basis: </p><p class="formulaDsp">
+<p>Hyperdrive is used to generate the calibration solutions. VCSBeam reads its native FITS solutions directly (<a class="el" href="fileformats.html#hyperdrivefileformat">Hyperdrive FITS format</a>); this is the default. The "Offringa" binary format (<a class="el" href="fileformats.html#offringafileformat">Offringa file format</a>), which hyperdrive can convert its solutions to, is also supported via the <code>-O</code> option. Hyperdrive writes one file per contiguous subband. Each coarse channel is matched to its solution channels by frequency, so the files may cover anywhere from a single coarse channel up to the full 24. Each solution is applied to all of the voltage fine channels that fall within the same solution channel (nearest-neighbour replication). Flagged tiles, flagged channels and NaN solutions are zeroed, i.e. flagged in the beamformer. The matrices are in the basis: </p><p class="formulaDsp">
 \[ {\bf D} = \begin{bmatrix} D_{qq} &amp; D_{qp} \\ D_{pq} &amp; D_{pp} \end{bmatrix}. \]
 </p>
 <h1><a class="anchor" id="autotoc_md11"></a>

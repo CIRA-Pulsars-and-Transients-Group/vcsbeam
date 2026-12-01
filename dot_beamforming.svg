@@ -230,7 +230,7 @@ var viewHeight = 849;
 <path fill="lightskyblue" stroke="black" d="M302,-347.85C302,-350.49 273.99,-352.63 239.5,-352.63 205.01,-352.63 177,-350.49 177,-347.85 177,-347.85 177,-304.9 177,-304.9 177,-302.26 205.01,-300.12 239.5,-300.12 273.99,-300.12 302,-302.26 302,-304.9 302,-304.9 302,-347.85 302,-347.85"/>
 <path fill="none" stroke="black" d="M302,-347.85C302,-345.22 273.99,-343.08 239.5,-343.08 205.01,-343.08 177,-345.22 177,-347.85"/>
 <text text-anchor="middle" x="239.5" y="-330.18" font-family="Times,serif" font-size="14.00">Calibration solution</text>
-<text text-anchor="middle" x="239.5" y="-315.18" font-family="Times,serif" font-size="14.00">(.bin or RTS)</text>
+<text text-anchor="middle" x="239.5" y="-315.18" font-family="Times,serif" font-size="14.00">(.fits or .bin)</text>
 </g>
 <!-- calsol&#45;&gt;tiedarray -->
 <g id="edge13" class="edge">

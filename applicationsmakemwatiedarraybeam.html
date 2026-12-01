@@ -74,100 +74,123 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="toc"><h3>Table of Contents</h3>
-<ul><li class="level1"><a href="#autotoc_md73">Usage</a><ul><li class="level2"><a href="#autotoc_md74">Required options</a></li>
-<li class="level2"><a href="#autotoc_md75">Channelisation options</a></li>
-<li class="level2"><a href="#autotoc_md76">Input options</a></li>
-<li class="level2"><a href="#autotoc_md77">Output options</a></li>
-<li class="level2"><a href="#autotoc_md78">Calibration options</a></li>
-<li class="level2"><a href="#autotoc_md79">Memory options</a></li>
-<li class="level2"><a href="#autotoc_md80">Other options</a></li>
+<ul><li class="level1"><a href="#autotoc_md62">Usage</a><ul><li class="level2"><a href="#autotoc_md63">Required options</a></li>
+<li class="level2"><a href="#autotoc_md64">Channelisation options</a></li>
+<li class="level2"><a href="#autotoc_md65">Input options</a></li>
+<li class="level2"><a href="#autotoc_md66">Output options</a></li>
+<li class="level2"><a href="#autotoc_md67">Calibration options</a></li>
+<li class="level2"><a href="#autotoc_md68">Memory options</a></li>
+<li class="level2"><a href="#autotoc_md69">Other options</a></li>
 </ul>
 </li>
 </ul>
 </div>
 <div class="textblock"><p><a class="anchor" id="md_Applications_MakeMWATiedArrayBeam"></a></p>
-<h1><a class="anchor" id="autotoc_md73"></a>
+<h1><a class="anchor" id="autotoc_md62"></a>
 Usage</h1>
 <p>usage: <code>make_mwa_tied_array_beam [OPTIONS]</code></p>
-<h2><a class="anchor" id="autotoc_md74"></a>
+<h2><a class="anchor" id="autotoc_md63"></a>
 Required options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Short option   </th><th class="markdownTableHeadNone">Long option   </th><th class="markdownTableHeadNone">Description    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-c   </td><td class="markdownTableBodyNone">&ndash;cal-metafits=FILE   </td><td class="markdownTableBodyNone">FILE is the metafits file pertaining to the calibration solution    </td></tr>
+<td class="markdownTableBodyNone">-c   </td><td class="markdownTableBodyNone">&ndash;cal-metafits=FILE   </td><td class="markdownTableBodyNone">Metafits file of the calibration observation    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-C   </td><td class="markdownTableBodyNone">&ndash;cal-location=PATH   </td><td class="markdownTableBodyNone">PATH is the directory (RTS) or the file (OFFRINGA) containing the calibration solution    </td></tr>
+<td class="markdownTableBodyNone">-C   </td><td class="markdownTableBodyNone">&ndash;cal-location=PATH   </td><td class="markdownTableBodyNone">The calibration solution file(s)    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-m   </td><td class="markdownTableBodyNone">&ndash;metafits=FILE   </td><td class="markdownTableBodyNone">FILE is the metafits file for the target observation    </td></tr>
+<td class="markdownTableBodyNone">-m   </td><td class="markdownTableBodyNone">&ndash;metafits=FILE   </td><td class="markdownTableBodyNone">Metafits file of the target observation    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-P   </td><td class="markdownTableBodyNone">&ndash;pointings=FILE   </td><td class="markdownTableBodyNone">FILE containing RA and Decs of multiple pointings in the format "HH:MM:SS.S DD:MM:SS.S ..."   </td></tr>
+<td class="markdownTableBodyNone">-P   </td><td class="markdownTableBodyNone">&ndash;pointings=FILE   </td><td class="markdownTableBodyNone">File of pointings (RA and Dec)   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md75"></a>
+<ul>
+<li>For <code>-C</code>, the default calibration solution is a native mwa_hyperdrive FITS file. Hyperdrive writes one file per contiguous subband, so several files may be given (e.g. <code>-C solutions_*.fits</code>); each MPI task uses the file that covers its coarse channel. With <code>-O</code>, <code>-C</code> should instead be the full path to the single Offringa binary solution file.</li>
+<li>For <code>-P</code>, each line of the pointings file has the format <code>HH:MM:SS.S DD:MM:SS.S</code>, and the file may contain multiple pointings.</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md64"></a>
 Channelisation options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Short option   </th><th class="markdownTableHeadNone">Long option   </th><th class="markdownTableHeadNone">Description   </th><th class="markdownTableHeadNone">Default value    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-A   </td><td class="markdownTableBodyNone">&ndash;analysis_filter=FILTER   </td><td class="markdownTableBodyNone">Apply the named filter during fine channelisation (for MWAX only)   </td><td class="markdownTableBodyNone">FINEPFB    </td></tr>
+<td class="markdownTableBodyNone">-A   </td><td class="markdownTableBodyNone">&ndash;analysis_filter=FILTER   </td><td class="markdownTableBodyNone">Fine channelisation filter   </td><td class="markdownTableBodyNone">FINEPFB    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-s   </td><td class="markdownTableBodyNone">&ndash;smart   </td><td class="markdownTableBodyNone">Use legacy settings for fine channelisation   </td><td class="markdownTableBodyNone">[off]    </td></tr>
+<td class="markdownTableBodyNone">-s   </td><td class="markdownTableBodyNone">&ndash;smart   </td><td class="markdownTableBodyNone">Use legacy fine channelisation   </td><td class="markdownTableBodyNone">[off]    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-S   </td><td class="markdownTableBodyNone">&ndash;synth_filter=FILTER   </td><td class="markdownTableBodyNone">Apply the named filter during high-time resolution synthesis. FILTER can be MIRROR or LSQ12.   </td><td class="markdownTableBodyNone">LSQ12   </td></tr>
+<td class="markdownTableBodyNone">-S   </td><td class="markdownTableBodyNone">&ndash;synth_filter=FILTER   </td><td class="markdownTableBodyNone">Synthesis filter   </td><td class="markdownTableBodyNone">LSQ12   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md76"></a>
+<ul>
+<li><code>-A</code> applies the named filter during fine channelisation (for MWAX only).</li>
+<li><code>-s</code> uses the legacy settings for fine channelisation.</li>
+<li><code>-S</code> applies the named filter during high-time resolution synthesis. FILTER can be MIRROR or LSQ12.</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md65"></a>
 Input options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Short option   </th><th class="markdownTableHeadNone">Long option   </th><th class="markdownTableHeadNone">Description   </th><th class="markdownTableHeadNone">Default value    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-b   </td><td class="markdownTableBodyNone">&ndash;begin=GPSTIME   </td><td class="markdownTableBodyNone">Begin time of observation, in GPS seconds. If GPSTIME starts with a '+' or a '-', then the time is taken relative to the start or end of the observation respectively.   </td><td class="markdownTableBodyNone">+0    </td></tr>
+<td class="markdownTableBodyNone">-b   </td><td class="markdownTableBodyNone">&ndash;begin=GPSTIME   </td><td class="markdownTableBodyNone">Begin time (GPS seconds)   </td><td class="markdownTableBodyNone">+0    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-d   </td><td class="markdownTableBodyNone">&ndash;data-location=PATH   </td><td class="markdownTableBodyNone">PATH is the directory containing the recombined data   </td><td class="markdownTableBodyNone">[current directory]    </td></tr>
+<td class="markdownTableBodyNone">-d   </td><td class="markdownTableBodyNone">&ndash;data-location=PATH   </td><td class="markdownTableBodyNone">Input data directory   </td><td class="markdownTableBodyNone">[current directory]    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-f   </td><td class="markdownTableBodyNone">&ndash;coarse-chan=CHAN   </td><td class="markdownTableBodyNone">Coarse channel number. If CHAN starts with a '+' or a '-', then the channel is taken relative to the first or last channel in the observation respectively. Otherwise, it is treated as a receiver channel number (0-255)   </td><td class="markdownTableBodyNone">+0    </td></tr>
+<td class="markdownTableBodyNone">-f   </td><td class="markdownTableBodyNone">&ndash;coarse-chan=CHAN   </td><td class="markdownTableBodyNone">Coarse channel number   </td><td class="markdownTableBodyNone">+0    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-T   </td><td class="markdownTableBodyNone">&ndash;nseconds=VAL   </td><td class="markdownTableBodyNone">Process VAL seconds of data   </td><td class="markdownTableBodyNone">[as many as possible]   </td></tr>
+<td class="markdownTableBodyNone">-T   </td><td class="markdownTableBodyNone">&ndash;nseconds=VAL   </td><td class="markdownTableBodyNone">Seconds of data to process   </td><td class="markdownTableBodyNone">[as many as possible]   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md77"></a>
+<ul>
+<li><code>-b</code> is the begin time of the observation, in GPS seconds. If GPSTIME starts with a '+' or a '-', then the time is taken relative to the start or end of the observation respectively.</li>
+<li><code>-d</code> is the directory containing the recombined data.</li>
+<li><code>-f</code> is the coarse channel number. If CHAN starts with a '+' or a '-', then the channel is taken relative to the first or last channel in the observation respectively. Otherwise, it is treated as a receiver channel number (0-255).</li>
+<li><code>-T</code> processes VAL seconds of data.</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md66"></a>
 Output options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Short option   </th><th class="markdownTableHeadNone">Long option   </th><th class="markdownTableHeadNone">Description   </th><th class="markdownTableHeadNone">Default value    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-p   </td><td class="markdownTableBodyNone">&ndash;out-fine   </td><td class="markdownTableBodyNone">Output fine-channelised, full-Stokes data (PSRFITS). If neither -p nor -v are used, default behaviour is to match channelisation of input.   </td><td class="markdownTableBodyNone">[off]    </td></tr>
+<td class="markdownTableBodyNone">-p   </td><td class="markdownTableBodyNone">&ndash;out-fine   </td><td class="markdownTableBodyNone">Fine-channelised, full-Stokes PSRFITS output   </td><td class="markdownTableBodyNone">[off]    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-t   </td><td class="markdownTableBodyNone">&ndash;max_t   </td><td class="markdownTableBodyNone">Maximum number of seconds per output FITS file   </td><td class="markdownTableBodyNone">200    </td></tr>
+<td class="markdownTableBodyNone">-t   </td><td class="markdownTableBodyNone">&ndash;max_t   </td><td class="markdownTableBodyNone">Maximum seconds per output FITS file   </td><td class="markdownTableBodyNone">200    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-v   </td><td class="markdownTableBodyNone">&ndash;out-coarse   </td><td class="markdownTableBodyNone">Output coarse-channelised, 2-pol (XY) data (VDIF). If neither -p nor -v are used, default behaviour is to match channelisation of input.   </td><td class="markdownTableBodyNone">[off]   </td></tr>
+<td class="markdownTableBodyNone">-v   </td><td class="markdownTableBodyNone">&ndash;out-coarse   </td><td class="markdownTableBodyNone">Coarse-channelised, 2-pol (XY) VDIF output   </td><td class="markdownTableBodyNone">[off]   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md78"></a>
+<p>If neither <code>-p</code> nor <code>-v</code> is used, the default behaviour is to match the channelisation of the input.</p>
+<h2><a class="anchor" id="autotoc_md67"></a>
 Calibration options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Short option   </th><th class="markdownTableHeadNone">Long option   </th><th class="markdownTableHeadNone">Description   </th><th class="markdownTableHeadNone">Default value    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-B   </td><td class="markdownTableBodyNone">&ndash;bandpass   </td><td class="markdownTableBodyNone">Use the Bandpass (fine channel) as well as the DIJones (coarse channel) solutions (only relevant for RTS)   </td><td class="markdownTableBodyNone">[off]    </td></tr>
+<td class="markdownTableBodyNone">-F   </td><td class="markdownTableBodyNone">&ndash;flagged-tiles=FILE   </td><td class="markdownTableBodyNone">FILE lists extra TileNames to flag   </td><td class="markdownTableBodyNone">[none]    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-F   </td><td class="markdownTableBodyNone">&ndash;flagged-tiles=FILE   </td><td class="markdownTableBodyNone">FILE is a text file including the TileNames of extra tiles to be flagged. By default, tiles flagged in both the calibration and the observation metafits file are flagged in the beamformer. The utility <code>rts_flag_ant_to_tilenames.py</code> can be used to convert the antenna numbers listed in the RTS <code>flagged_tiles.txt</code> file into human-readable tile names.   </td><td class="markdownTableBodyNone">[no extra tiles are flagged]    </td></tr>
+<td class="markdownTableBodyNone">-O   </td><td class="markdownTableBodyNone">&ndash;offringa   </td><td class="markdownTableBodyNone">Solution is in Offringa binary format   </td><td class="markdownTableBodyNone">[off]    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-O   </td><td class="markdownTableBodyNone">&ndash;offringa   </td><td class="markdownTableBodyNone">The calibration solution is in the Offringa format instead of the default RTS format. In this case, the argument to <code>-C</code> should be the full path to the binary solution file.   </td><td class="markdownTableBodyNone">[off]    </td></tr>
+<td class="markdownTableBodyNone">-R   </td><td class="markdownTableBodyNone">&ndash;ref-ant=TILENAME   </td><td class="markdownTableBodyNone">Reference tile for phase rotation   </td><td class="markdownTableBodyNone">[from file]    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-R   </td><td class="markdownTableBodyNone">&ndash;ref-ant=TILENAME   </td><td class="markdownTableBodyNone">Override the reference tile given in <code>pq_phase_correction.txt</code> for rotating the phases of the PP and QQ elements of the calibration solution. To turn off phase rotation altogether, set TILENAME=NONE.   </td><td class="markdownTableBodyNone">[Use the value in <code>pq_phase_correction.txt</code>]    </td></tr>
+<td class="markdownTableBodyNone">-U   </td><td class="markdownTableBodyNone">&ndash;PQ-phase=PH,OFFS   </td><td class="markdownTableBodyNone">Override the PQ phase correction   </td><td class="markdownTableBodyNone">[from file]    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-U   </td><td class="markdownTableBodyNone">&ndash;PQ-phase=PH,OFFS   </td><td class="markdownTableBodyNone">Override the phase correction given in <code>pq_phase_correction.txt</code>. PH is given in rad/Hz and OFFS given in rad, such that, the QQ element of the calibration Jones matrix for frequency F (in Hz) is multiplied by exp(PH*F + OFFS). Setting PH = OFFS = 0 is equivalent to not performing any phase correction   </td><td class="markdownTableBodyNone">[Use the value in <code>pq_phase_correction.txt</code>]    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-X   </td><td class="markdownTableBodyNone">&ndash;cross-terms   </td><td class="markdownTableBodyNone">Retain the PQ and QP terms of the calibration solution   </td><td class="markdownTableBodyNone">[off]   </td></tr>
+<td class="markdownTableBodyNone">-X   </td><td class="markdownTableBodyNone">&ndash;cross-terms   </td><td class="markdownTableBodyNone">Retain the PQ and QP terms   </td><td class="markdownTableBodyNone">[off]   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md79"></a>
+<ul>
+<li>By default, tiles flagged in both the calibration and the observation metafits file are flagged in the beamformer; <code>-F</code> adds to these.</li>
+<li><code>-O</code> selects the Offringa binary format instead of the default native mwa_hyperdrive FITS format.</li>
+<li><code>-R</code> overrides the reference tile given in <code>pq_phase_correction.txt</code> for rotating the phases of the PP and QQ elements of the calibration solution. To turn off phase rotation altogether, set TILENAME=NONE.</li>
+<li><code>-U</code> overrides the phase correction given in <code>pq_phase_correction.txt</code>. PH is given in rad/Hz and OFFS given in rad, such that the QQ element of the calibration Jones matrix for frequency F (in Hz) is multiplied by exp(PH*F + OFFS). Setting PH = OFFS = 0 is equivalent to not performing any phase correction.</li>
+<li><code>-X</code> retains the PQ and QP terms of the calibration solution.</li>
+<li>"[from file]" means the value in <code>pq_phase_correction.txt</code> is used.</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md68"></a>
 Memory options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Short option   </th><th class="markdownTableHeadNone">Long option   </th><th class="markdownTableHeadNone">Description   </th><th class="markdownTableHeadNone">Default value    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-n   </td><td class="markdownTableBodyNone">&ndash;nchunks=VAL   </td><td class="markdownTableBodyNone">Split each second's worth of data into VAL processing chunks   </td><td class="markdownTableBodyNone">1   </td></tr>
+<td class="markdownTableBodyNone">-n   </td><td class="markdownTableBodyNone">&ndash;nchunks=VAL   </td><td class="markdownTableBodyNone">Processing chunks per second of data   </td><td class="markdownTableBodyNone">1   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md80"></a>
+<p><code>-n</code> splits each second's worth of data into VAL processing chunks.</p>
+<h2><a class="anchor" id="autotoc_md69"></a>
 Other options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">

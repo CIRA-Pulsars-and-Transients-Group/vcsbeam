@@ -78,9 +78,8 @@ $(function() {
 <li class="level2"><a href="#autotoc_md18">MWAX files</a></li>
 </ul>
 </li>
-<li class="level1"><a href="#autotoc_md19">Calibration solutions</a><ul><li class="level2"><a href="#rtsfileformat">RTS DI_JonesMatrix file format</a></li>
-<li class="level2"><a href="#autotoc_md20">RTS BandpassCalibration file format</a></li>
-<li class="level2"><a href="#offringafileformat">Offringa/Hyperdrive calibration file format</a></li>
+<li class="level1"><a href="#autotoc_md19">Calibration solutions</a><ul><li class="level2"><a href="#hyperdrivefileformat">Hyperdrive FITS calibration file format</a></li>
+<li class="level2"><a href="#offringafileformat">Offringa calibration file format</a></li>
 </ul>
 </li>
 </ul>
@@ -96,96 +95,29 @@ MWAX files</h2>
 <p>A full description of the MWAX hight time resolution format can be found on <a href="https://wiki.mwatelescope.org/display/MP/MWA+High+Time+Resolution+Voltage+Capture+System">this MWA Telescope Wiki page</a>.</p>
 <h1><a class="anchor" id="autotoc_md19"></a>
 Calibration solutions</h1>
-<h2><a class="anchor" id="rtsfileformat"></a>
-RTS DI_JonesMatrix file format</h2>
-<div class="fragment"><div class="line">Franz Kirsten &lt;franz.kirsten@curtin.edu.au&gt; 17 June 2016 at 17:42</div>
-<div class="line">To: Sammy McSweeney &lt;sammy.mcsweeney@gmail.com&gt;, Steven Tremblay &lt;Steven.Tremblay@curtin.edu.au&gt;, Dr Stephen ORD &lt;steve.ord@gmail.com&gt;</div>
-<div class="line">Hi Sam,</div>
-<div class="line"> </div>
-<div class="line">Mitch finally got back to me on my questions about the individual entries in the DI_Jones matrices as output by the RTS. If you have a chance, could you go through those and try to get Andre&#39;s solutions to work once more? Are Mitch&#39;s answers enough or do you need more details?</div>
-<div class="line"> </div>
-<div class="line">It would be great if you could tell people next week that the beamformer also works with those tools now -- no pressure ;)</div>
-<div class="line"> </div>
-<div class="line">Cheers,</div>
-<div class="line">Franz</div>
-<div class="line"> </div>
-<div class="line"> </div>
-<div class="line"> </div>
-<div class="line"> </div>
-<div class="line">Hi Franz,</div>
-<div class="line"> </div>
-<div class="line">Sorry for the delay. Once you have this working I will let you know how to include the bandpass data.</div>
-<div class="line"> </div>
-<div class="line">Mitch</div>
-<div class="line"> </div>
-<div class="line">In an effort to automate calibrating the MWA for the tied-array beam, we</div>
-<div class="line">are currently trying to compare the the DI-Jones matrices from the RTS</div>
-<div class="line">with those produced by Andre Offringa&#39;s &#39;calibrate&#39;. We know exactly</div>
-<div class="line">what is in Andre&#39;s solutions but are unsure about the</div>
-<div class="line">structur/formatting of the RTS solutions. Could you give a detailed</div>
-<div class="line">breakdown, please? In particular we were wondering about the following:</div>
-<div class="line"> </div>
-<div class="line">1) What is the number in the very first line?</div>
-<div class="line"> </div>
-<div class="line">This is the flux density of the calibrator that was used. You can ignore it.</div>
-<div class="line"> </div>
-<div class="line">The second line contains the model primary beam Jones matrix (in the direction of the calibrator).</div>
-<div class="line"> </div>
-<div class="line">2) Which column contains real/imaginary xx/yy/xy/yx?</div>
-<div class="line"> </div>
-<div class="line">XX_re XX_im XY_re XY_im YX_re YX_im YY_re YY_im</div>
-<div class="line"> </div>
-<div class="line">3) Are the numbers normalised in some way?</div>
-<div class="line"> </div>
-<div class="line">By the model primary beam Jones matrix (from the second line). If that is called B, and the direction-independent gain for tile i is G_i, then the numbers printed are G_i.B (call this J_i). So to get the direction-independent gain to compare with Andre&#39;s: G_i = J_i.inv(B).</div>
-<div class="line"> </div>
-<div class="line">4) Is there some conjugation going on?</div>
-<div class="line"> </div>
-<div class="line">No.</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md20"></a>
-RTS BandpassCalibration file format</h2>
-<div class="fragment"><div class="line">Sammy McSweeney &lt;sammy.mcsweeney@gmail.com&gt; 21 March 2017 at 12:09</div>
-<div class="line">To: Daniel.Mitchell@csiro.au, Franz Kirsten &lt;franz.kirsten@curtin.edu.au&gt;, Steven Tremblay &lt;Steven.Tremblay@curtin.edu.au&gt;</div>
-<div class="line">Hi Mitch,</div>
-<div class="line"> </div>
-<div class="line">Thanks for your explanation (via Franz, last year) of how the DIJones RTS output files are organised. If I could trouble you now for a similar explanation for how the Bandpass files are organised...</div>
-<div class="line">As far as I can make out, the format is something like:</div>
-<div class="line"> </div>
-<div class="line">freq00 freq01 freq02 ... (minus any flagged channels)</div>
-<div class="line">tilenum amp,phase, amp,phase, amp,phase, ...</div>
-<div class="line">tilenum amp,phase, amp,phase, amp,phase, ...</div>
-<div class="line">etc ...</div>
-<div class="line"> </div>
-<div class="line">I see that there are 8 rows per tile, but I&#39;m not how those 8 break down (into polarisation combinations, for example). Incidentally, what do the &quot;P&quot; and &quot;Q&quot; mean in &quot;PX&quot;, etc? (I see it cropping up in some of Steve Ord&#39;s plotting scripts.)</div>
-<div class="line"> </div>
-<div class="line">And, calling in your promised favour, anything you can tell me about &quot;how to include the bandpass data&quot; would be much appreciated.</div>
-<div class="line"> </div>
-<div class="line">Cheers,</div>
-<div class="line">~/Sam</div>
-</div><!-- fragment --><div class="fragment"><div class="line">Daniel.Mitchell@csiro.au &lt;Daniel.Mitchell@csiro.au&gt; 23 March 2017 at 06:55</div>
-<div class="line">To: sammy.mcsweeney@gmail.com</div>
-<div class="line">Cc: franz.kirsten@curtin.edu.au, Steven.Tremblay@curtin.edu.au</div>
-<div class="line">Hi Sammy,</div>
-<div class="line"> </div>
-<div class="line">There are 8 lines for each antenna: Jm[0],Jf[0],Jm[1],Jf[1],Jm[2],Jf[2],Jm[3],Jf[3], where Jm contains the measured Jones matrices (measured separately for each frequency channel), and Jf contains low-order fits to these data, which are used in the RTS as the bandpass solutions (polynomials are fitted separately to the real and imaginary components of each Jones matrix element).</div>
-<div class="line"> </div>
-<div class="line">P and Q are the labels that we use for the two instrument polarisations (North-South and East-West respectively). X and Y are the standard sky polarisation coordinates, with X aligned with declination and Y aligned with RA.</div>
-<div class="line"> </div>
-<div class="line">The overall Jones matrix for a given channel of a given antenna will be the full-band matrix from the DIJones file multiplied by the bandpass matrix on the righthand side.</div>
-<div class="line"> </div>
-<div class="line">Cheers,</div>
-<div class="line">Mitch</div>
-</div><!-- fragment --><h2><a class="anchor" id="offringafileformat"></a>
-Offringa/Hyperdrive calibration file format</h2>
-<p>Offringa's own documentation for the format of these binary files (copied from an email dated 4 May 2016 from <code>franz.kirsten@curtin.edu.au</code> to <code>sammy.mcsweeney@gmail.com)</code>. This is itself copied from Andre Offringa's original C++ code, in his Anoko repository, in <code>mwa-reduce/solutionfile.h</code>: </p><div class="fragment"><div class="line">The solution file is used for storing calibration Jones matrices.</div>
+<h2><a class="anchor" id="hyperdrivefileformat"></a>
+Hyperdrive FITS calibration file format</h2>
+<p>Native <code>mwa_hyperdrive</code> solutions (the default) are FITS files read directly by VCSBeam. The relevant HDUs are:</p>
+<ul>
+<li><code>SOLUTIONS</code>: a double-precision image with FITS axes <code>8 x nchan x ntiles x ntimeblocks</code>. The 8 values are the real and imaginary parts of the Jones matrix elements (PP, PQ, QP, QQ). NaN means the solution is unavailable. Only the first timeblock is used. Tiles are matched to the metafits by <code>Antenna</code> number.</li>
+<li><code>TILES</code>: a binary table. The <code>Antenna</code> column (metafits antenna number) and the <code>Flag</code> column (non-zero means flagged) are used.</li>
+<li><code>CHANBLOCKS</code>: a binary table. The <code>Freq</code> column (channel centre, Hz) is used to find the channels belonging to each coarse channel, and <code>Flag</code> marks flagged channels.</li>
+</ul>
+<p>Hyperdrive writes one file per contiguous subband. <code>-C</code> can be followed by several files (e.g. a shell glob, <code>-C solutions_*.fits</code>); each MPI task uses the first file whose frequencies cover its coarse channel, so any mix of subband widths (up to one file per coarse channel for picket-fence data) is supported.</p>
+<h2><a class="anchor" id="offringafileformat"></a>
+Offringa calibration file format</h2>
+<p>This format is used with the <code>-O</code> option (hyperdrive can convert its solutions to it with <code>hyperdrive solutions-convert</code>). Offringa's own documentation for the format of these binary files (copied from an email dated 4 May 2016 from <code>franz.kirsten@curtin.edu.au</code> to <code>sammy.mcsweeney@gmail.com)</code>. This is itself copied from Andre Offringa's original C++ code, in his Anoko repository, in <code>mwa-reduce/solutionfile.h</code>:</p>
+<div class="fragment"><div class="line">The solution file is used for storing calibration Jones matrices.</div>
 <div class="line">The format is as follows:</div>
 <div class="line">  Bytes |  Description</div>
 <div class="line"> -------+---------------</div>
 <div class="line">  0- 7  |  string intro ; 8-byte null terminated string &quot;MWAOCAL&quot;</div>
-<div class="line">  8-11  |  int fileType ; always 0, reserved for indicating something other than complex Jones solutions</div>
+<div class="line">  8-11  |  int fileType ; always 0, reserved for indicating something other than</div>
+<div class="line">        |  complex Jones solutions</div>
 <div class="line"> 12-15  |  int structureType ; always 0, reserved for indicating different ordering</div>
 <div class="line"> 16-19  |  int intervalCount ; Number of solution intervals in file</div>
-<div class="line"> 20-23  |  int antennaCount ; Number of antennas that were in the measurement set (but were not necessary all solved for)</div>
+<div class="line"> 20-23  |  int antennaCount ; Number of antennas that were in the measurement set</div>
+<div class="line">        |  (but were not necessary all solved for)</div>
 <div class="line"> 24-27  |  int channelCount ; Number of channels in the measurement set</div>
 <div class="line"> 28-31  |  int polarizationCount ; Number of polarizations solved for -- always four.</div>
 <div class="line"> 32-39  |  double startTime ; Start time of solutions (AIPS time)</div>

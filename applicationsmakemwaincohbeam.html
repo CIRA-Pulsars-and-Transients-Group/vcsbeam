@@ -74,44 +74,52 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="toc"><h3>Table of Contents</h3>
-<ul><li class="level1"><a href="#autotoc_md69">Usage</a><ul><li class="level2"><a href="#autotoc_md70">Required options</a></li>
-<li class="level2"><a href="#autotoc_md71">Input &amp; output options</a></li>
-<li class="level2"><a href="#autotoc_md72">Other options</a></li>
+<ul><li class="level1"><a href="#autotoc_md58">Usage</a><ul><li class="level2"><a href="#autotoc_md59">Required options</a></li>
+<li class="level2"><a href="#autotoc_md60">Input &amp; output options</a></li>
+<li class="level2"><a href="#autotoc_md61">Other options</a></li>
 </ul>
 </li>
 </ul>
 </div>
 <div class="textblock"><p><a class="anchor" id="md_Applications_MakeMWAIncohBeam"></a></p>
-<h1><a class="anchor" id="autotoc_md69"></a>
+<h1><a class="anchor" id="autotoc_md58"></a>
 Usage</h1>
 <p>usage: <code>make_mwa_incoh_beam [OPTIONS]</code></p>
-<h2><a class="anchor" id="autotoc_md70"></a>
+<h2><a class="anchor" id="autotoc_md59"></a>
 Required options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Short option   </th><th class="markdownTableHeadNone">Long option   </th><th class="markdownTableHeadNone">Description    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-m   </td><td class="markdownTableBodyNone">&ndash;metafits=FILE   </td><td class="markdownTableBodyNone">FILE is the metafits file for the target observation   </td></tr>
+<td class="markdownTableBodyNone">-m   </td><td class="markdownTableBodyNone">&ndash;metafits=FILE   </td><td class="markdownTableBodyNone">Metafits file of the target observation   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md71"></a>
+<h2><a class="anchor" id="autotoc_md60"></a>
 Input &amp; output options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Short option   </th><th class="markdownTableHeadNone">Long option   </th><th class="markdownTableHeadNone">Description   </th><th class="markdownTableHeadNone">Default value    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-b   </td><td class="markdownTableBodyNone">&ndash;begin=GPSTIME   </td><td class="markdownTableBodyNone">Begin time of observation, in GPS seconds. If GPSTIME starts with a '+' or a '-', then the time is taken relative to the start or end of the observation respectively.   </td><td class="markdownTableBodyNone">+0    </td></tr>
+<td class="markdownTableBodyNone">-b   </td><td class="markdownTableBodyNone">&ndash;begin=GPSTIME   </td><td class="markdownTableBodyNone">Begin time (GPS seconds)   </td><td class="markdownTableBodyNone">+0    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-d   </td><td class="markdownTableBodyNone">&ndash;data-location=PATH   </td><td class="markdownTableBodyNone">PATH is the directory containing the recombined data   </td><td class="markdownTableBodyNone">[current directory]    </td></tr>
+<td class="markdownTableBodyNone">-d   </td><td class="markdownTableBodyNone">&ndash;data-location=PATH   </td><td class="markdownTableBodyNone">Input data directory   </td><td class="markdownTableBodyNone">[current directory]    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-f   </td><td class="markdownTableBodyNone">&ndash;coarse-chan=CHAN   </td><td class="markdownTableBodyNone">Coarse channel number. If CHAN starts with a '+' or a '-', then the channel is taken relative to the first or last channel in the observation respectively. Otherwise, it is treated as a receiver channel number (0-255)   </td><td class="markdownTableBodyNone">+0    </td></tr>
+<td class="markdownTableBodyNone">-f   </td><td class="markdownTableBodyNone">&ndash;coarse-chan=CHAN   </td><td class="markdownTableBodyNone">Coarse channel number   </td><td class="markdownTableBodyNone">+0    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-o   </td><td class="markdownTableBodyNone">&ndash;outfile   </td><td class="markdownTableBodyNone">The base name for the output PSRFITS file   </td><td class="markdownTableBodyNone"><code>&lt;PROJECT&gt;_&lt;OBSID&gt;_incoh_ch&lt;CHAN&gt;</code>    </td></tr>
+<td class="markdownTableBodyNone">-o   </td><td class="markdownTableBodyNone">&ndash;outfile   </td><td class="markdownTableBodyNone">Base name of the output PSRFITS file   </td><td class="markdownTableBodyNone">see below    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">-S   </td><td class="markdownTableBodyNone">&ndash;max_output_t=SECS   </td><td class="markdownTableBodyNone">Maximum number of SECS per output FITS file   </td><td class="markdownTableBodyNone">200    </td></tr>
+<td class="markdownTableBodyNone">-S   </td><td class="markdownTableBodyNone">&ndash;max_output_t=SECS   </td><td class="markdownTableBodyNone">Maximum seconds per output FITS file   </td><td class="markdownTableBodyNone">200    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">-T   </td><td class="markdownTableBodyNone">&ndash;nseconds=VAL   </td><td class="markdownTableBodyNone">Process VAL seconds of data   </td><td class="markdownTableBodyNone">[as many as possible]   </td></tr>
+<td class="markdownTableBodyNone">-T   </td><td class="markdownTableBodyNone">&ndash;nseconds=VAL   </td><td class="markdownTableBodyNone">Seconds of data to process   </td><td class="markdownTableBodyNone">[as many as possible]   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md72"></a>
+<ul>
+<li><code>-b</code> is the begin time of the observation, in GPS seconds. If GPSTIME starts with a '+' or a '-', then the time is taken relative to the start or end of the observation respectively.</li>
+<li><code>-d</code> is the directory containing the recombined data.</li>
+<li><code>-f</code> is the coarse channel number. If CHAN starts with a '+' or a '-', then the channel is taken relative to the first or last channel in the observation respectively. Otherwise, it is treated as a receiver channel number (0-255).</li>
+<li><code>-o</code> is the base name for the output PSRFITS file. The default is <code>&lt;PROJECT&gt;_&lt;OBSID&gt;_incoh_ch&lt;CHAN&gt;</code>.</li>
+<li><code>-S</code> is the maximum number of SECS per output FITS file.</li>
+<li><code>-T</code> processes VAL seconds of data.</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md61"></a>
 Other options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">

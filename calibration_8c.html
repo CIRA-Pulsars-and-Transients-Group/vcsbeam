@@ -83,30 +83,25 @@ $(function() {
 <code>#include &lt;stdio.h&gt;</code><br />
 <code>#include &lt;math.h&gt;</code><br />
 <code>#include &lt;string.h&gt;</code><br />
+<code>#include &lt;fitsio.h&gt;</code><br />
 <code>#include &lt;mwalib.h&gt;</code><br />
 <code>#include &quot;vcsbeam.h&quot;</code><br />
 <code>#include &quot;gpu_macros.h&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for calibration.c:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="calibration_8c__incl.svg" width="667" height="112"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="calibration_8c__incl.svg" width="100%" height="384"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a456923a16ff4f680b225d49d7e5ebe63"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="calibration_8c.html#a456923a16ff4f680b225d49d7e5ebe63">vmLoadRTSSolution</a> (vcsbeam_context *vm)</td></tr>
-<tr class="memdesc:a456923a16ff4f680b225d49d7e5ebe63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads a Real Time System (RTS) calibration solution.  <a href="calibration_8c.html#a456923a16ff4f680b225d49d7e5ebe63">More...</a><br /></td></tr>
-<tr class="separator:a456923a16ff4f680b225d49d7e5ebe63"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:abff2c478f69b67bd1a687641d00b3a6a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="calibration_8c.html#abff2c478f69b67bd1a687641d00b3a6a">read_dijones_file</a> (gpuDoubleComplex **Dd, gpuDoubleComplex *A, double *amp, uintptr_t nant, char *fname)</td></tr>
-<tr class="memdesc:abff2c478f69b67bd1a687641d00b3a6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads in an RTS DIJones file.  <a href="calibration_8c.html#abff2c478f69b67bd1a687641d00b3a6a">More...</a><br /></td></tr>
-<tr class="separator:abff2c478f69b67bd1a687641d00b3a6a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab65250156b33e681e092f6e7136ad015"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="calibration_8c.html#ab65250156b33e681e092f6e7136ad015">read_bandpass_file</a> (gpuDoubleComplex ***Jm, gpuDoubleComplex ***Jf, MetafitsMetadata *cal_metadata, char *filename)</td></tr>
-<tr class="memdesc:ab65250156b33e681e092f6e7136ad015"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads an RTS Bandpass file.  <a href="calibration_8c.html#ab65250156b33e681e092f6e7136ad015">More...</a><br /></td></tr>
-<tr class="separator:ab65250156b33e681e092f6e7136ad015"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a20eb84ad9699d8bc39c5f0001cf6b246"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="calibration_8c.html#a20eb84ad9699d8bc39c5f0001cf6b246">vmLoadOffringaSolution</a> (vcsbeam_context *vm)</td></tr>
 <tr class="memdesc:a20eb84ad9699d8bc39c5f0001cf6b246"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads in a calibration solution from an Offringa-style solution file.  <a href="calibration_8c.html#a20eb84ad9699d8bc39c5f0001cf6b246">More...</a><br /></td></tr>
 <tr class="separator:a20eb84ad9699d8bc39c5f0001cf6b246"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a46b5f7c64f0423e4ff146515e4664f1b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="calibration_8c.html#a46b5f7c64f0423e4ff146515e4664f1b">vmLoadHyperdriveSolution</a> (vcsbeam_context *vm)</td></tr>
+<tr class="memdesc:a46b5f7c64f0423e4ff146515e4664f1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads in a calibration solution from native mwa_hyperdrive FITS file(s).  <a href="calibration_8c.html#a46b5f7c64f0423e4ff146515e4664f1b">More...</a><br /></td></tr>
+<tr class="separator:a46b5f7c64f0423e4ff146515e4664f1b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0de6354de82a5e61372f4a7526f18b77"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="calibration_8c.html#a0de6354de82a5e61372f4a7526f18b77">remove_reference_phase</a> (gpuDoubleComplex *J, gpuDoubleComplex *Jref)</td></tr>
 <tr class="memdesc:a0de6354de82a5e61372f4a7526f18b77"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rotates the phases of the elements of a complex matrix with respect to a reference matrix.  <a href="calibration_8c.html#a0de6354de82a5e61372f4a7526f18b77">More...</a><br /></td></tr>
 <tr class="separator:a0de6354de82a5e61372f4a7526f18b77"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -226,118 +221,6 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ab65250156b33e681e092f6e7136ad015"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab65250156b33e681e092f6e7136ad015">&#9670;&nbsp;</a></span>read_bandpass_file()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void read_bandpass_file </td>
-          <td>(</td>
-          <td class="paramtype">gpuDoubleComplex ***&#160;</td>
-          <td class="paramname"><em>Jm</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">gpuDoubleComplex ***&#160;</td>
-          <td class="paramname"><em>Jf</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">MetafitsMetadata *&#160;</td>
-          <td class="paramname"><em>cal_metadata</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">char *&#160;</td>
-          <td class="paramname"><em>filename</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Reads an RTS Bandpass file. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">Jm</td><td>A buffer for the measured matrices, \({\bf J}_m\) </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">Jf</td><td>A buffer for the fitted matrices, \({\bf J}_f\) </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">cal_metadata</td><td>The metadata struct for the calibration observation </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">filename</td><td>The name of the Bandpass file to be read</td></tr>
-  </table>
-  </dd>
-</dl>
-<p>This function populates the \({\bf J}_m\) and \({\bf J}_f\) arrays with values read in from the given Bandpass file. The Bandpass files contain only values for antennas and fine channels that have not been flagged. Nothing is done for those antennas/channels that have been flagged, so the onus is on the caller to initialise the \({\bf J}_m\) and \({\bf J}_f\) arrays to values to their preferred values. </p>
-
-</div>
-</div>
-<a id="abff2c478f69b67bd1a687641d00b3a6a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abff2c478f69b67bd1a687641d00b3a6a">&#9670;&nbsp;</a></span>read_dijones_file()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void read_dijones_file </td>
-          <td>(</td>
-          <td class="paramtype">gpuDoubleComplex **&#160;</td>
-          <td class="paramname"><em>Dd</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">gpuDoubleComplex *&#160;</td>
-          <td class="paramname"><em>A</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">double *&#160;</td>
-          <td class="paramname"><em>amp</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uintptr_t&#160;</td>
-          <td class="paramname"><em>nant</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">char *&#160;</td>
-          <td class="paramname"><em>fname</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Reads in an RTS DIJones file. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">Dd</td><td>The buffer to store the read-in matrices </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">A</td><td>The buffer to store the alignment matrix </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">amp</td><td>A (single-element) buffer to store the calibration amplitude </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">nant</td><td>The number of antennas to read in </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">fname</td><td>The name of the file to read</td></tr>
-  </table>
-  </dd>
-</dl>
-<p>Read in an RTS file and return the direction independent Jones matrix for each antenna. This implements Eq. (29) in Ord et al. (2019).</p>
-<p>This function assumes that the RTS "DIJones" files are in a very specific format. However, this code is maintained independently from the RTS, so if the RTS changes, this code may break. </p>
-
-</div>
-</div>
 <a id="a0de6354de82a5e61372f4a7526f18b77"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0de6354de82a5e61372f4a7526f18b77">&#9670;&nbsp;</a></span>remove_reference_phase()</h2>
 
@@ -446,6 +329,34 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a46b5f7c64f0423e4ff146515e4664f1b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a46b5f7c64f0423e4ff146515e4664f1b">&#9670;&nbsp;</a></span>vmLoadHyperdriveSolution()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void vmLoadHyperdriveSolution </td>
+          <td>(</td>
+          <td class="paramtype">vcsbeam_context *&#160;</td>
+          <td class="paramname"><em>vm</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reads in a calibration solution from native mwa_hyperdrive FITS file(s). </p>
+<p>The files are <code>vm-&gt;cal.cal_files</code> (see <a class="el" href="metadata_8c.html#a5b879ca833db90f75edf68a3149f74c6" title="Sets the list of calibration files (used for hyperdrive solutions, which come as one file per contigu...">vmBindCalibrationFiles()</a>), or just <code>vm-&gt;cal.caldir</code> if no list was bound. Each hyperdrive file covers one contiguous subband (anything from one to all 24 coarse channels). The coarse channel to be processed by this MPI task (<code>vm-&gt;cal_coarse_chan_idxs_to_process[0]</code>) is located by frequency, using the <code>CHANBLOCKS</code> table, in the first file that contains it.</p>
+<p>Within a file, the relevant HDUs are:</p><ul>
+<li><code>SOLUTIONS</code>: double-precision image with FITS axes 8 x nchan x ntiles x ntimeblocks. The 8 values are the real and imaginary parts of the Jones matrix elements in the order PP, PQ, QP, QQ.</li>
+<li><code>TILES</code>: binary table with <code>Antenna</code> and <code>Flag</code> columns.</li>
+<li><code>CHANBLOCKS</code>: binary table with <code>Freq</code> (Hz) and <code>Flag</code> columns.</li>
+</ul>
+<p>Only the first timeblock is used. NaN solutions, flagged tiles and flagged channels are set to zero (i.e. flagged), as for <a class="el" href="calibration_8c.html#a20eb84ad9699d8bc39c5f0001cf6b246" title="Reads in a calibration solution from an Offringa-style solution file.">vmLoadOffringaSolution()</a>.</p>
+<p>This function assumes that memory for the Jones matrices (D) has already been allocated. </p>
+
+</div>
+</div>
 <a id="a20eb84ad9699d8bc39c5f0001cf6b246"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a20eb84ad9699d8bc39c5f0001cf6b246">&#9670;&nbsp;</a></span>vmLoadOffringaSolution()</h2>
 
@@ -467,40 +378,6 @@ Functions</h2></td></tr>
 <p>The input file is taken from <code>vm&rarr;cal.caldir</code>.</p>
 <p>Only the coarse channel specified in <code>vm&rarr;coarse_chan_idx</code> will be read in.</p>
 <p>This function assumes that memory for the Jones matrices (D) has already been allocated. </p>
-
-</div>
-</div>
-<a id="a456923a16ff4f680b225d49d7e5ebe63"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a456923a16ff4f680b225d49d7e5ebe63">&#9670;&nbsp;</a></span>vmLoadRTSSolution()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void vmLoadRTSSolution </td>
-          <td>(</td>
-          <td class="paramtype">vcsbeam_context *&#160;</td>
-          <td class="paramname"><em>vm</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Loads a Real Time System (RTS) calibration solution. </p>
-<dl class="section return"><dt>Returns</dt><dd>An array of Jones matrices (<code>vm&rarr;D</code>)</dd></dl>
-<p>Reads in the RTS solution from the DI_Jones and Bandpass files in the <code>vm&rarr;cal.caldir</code> directory. It only reads the solution for the coarse channel specified in <code>vm&rarr;coarse_chan_idxs_to_process[0]</code>. Flagged channels and flagged antennas are set to zero.</p>
-<p>The Jones matrices, \(D\), are output in the \((Q,P)\) basis: </p><p class="formulaDsp">
-\[\begin{bmatrix} D_{qq} &amp; D_{qp} \\ D_{pq} &amp; D_{pp} \end{bmatrix}.\]
-</p>
-<p>The RTS bandpass solutions ("Bandpass...") are included if <code>vm&rarr;cal.use_bandpass</code> is set, otherwise only the coarse channel solutions ("DI_Jones...") are used.</p>
-<p>This function assumes that a buffer for <code>vm&rarr;D</code> has already been allocated.</p>
-<p>The RTS matrices are actually given in the \((P,Q)\), and this function reorders the matrices to be in the \((Q,P)\) basis, required by VCSBeam: </p><p class="formulaDsp">
-\[ \begin{bmatrix} D_{pp} &amp; D_{pq} \\ D_{qp} &amp; D_{qq} \end{bmatrix} \rightarrow \begin{bmatrix} D_{qq} &amp; D_{qp} \\ D_{pq} &amp; D_{pp} \end{bmatrix} \]
-</p>
-<p> This reording is a "reversal" of the matrix elements (i.e. if one reads the elements from left to right, top to bottom).</p>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="calibration.html#rts">RTS</a> </dd>
-<dd>
-<a class="el" href="fileformats.html#rtsfileformat">RTS file format</a> </dd></dl>
 
 </div>
 </div>

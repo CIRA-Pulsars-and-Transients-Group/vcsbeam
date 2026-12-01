@@ -76,9 +76,11 @@ $(function() {
 <div class="textblock"><p><a class="anchor" id="md_Installation"></a> VCSBeam is designed to process high time resolution (HTR) data recorded by the Voltage Capture System (VCS) subsystem of the Murchison Widefield Array (MWA) telescope. It consists of</p>
 <ol type="1">
 <li>A C library that can be used to create custom applications for processing VCS data,</li>
+</ol>
+<ol type="1">
 <li>A suite of programs (see <a class="el" href="installationguide.html#installationapplications">Applications</a> below).</li>
 </ol>
-<h1><a class="anchor" id="autotoc_md21"></a>
+<h1><a class="anchor" id="autotoc_md20"></a>
 Dependencies</h1>
 <ul>
 <li>CUDA (required)</li>
@@ -91,10 +93,10 @@ Dependencies</h1>
 <li><a href="https://github.com/demorest/vdifio">vdifio</a></li>
 <li><a href="https://github.com/GPU-correlators/xGPU">xGPU</a></li>
 </ul>
-<h2><a class="anchor" id="autotoc_md22"></a>
+<h2><a class="anchor" id="autotoc_md21"></a>
 Observations with more than 128 tiles</h2>
 <p>When the MWA was upgraded from 128T to 144T, any code that depended on the legacy VCS data format tile ordering broke. This was fixed in <code>vcsbeam</code> v4.1, but part of the solution also depended on a <a href="https://github.com/MWATelescope/mwalib/issues/58#event-9547619338">fix that was made in <code>mwalib</code></a>. Therefore, when processing observations with more than 128 tiles, make sure that you use a <code>vcsbeam</code> version &gt;= 4.1.0 which was built against an <code>mwalib</code> version &gt;= 0.16.4.</p>
-<h1><a class="anchor" id="autotoc_md23"></a>
+<h1><a class="anchor" id="autotoc_md22"></a>
 Compiling</h1>
 <p>cmake will attempt to locate the dependencies automatically. Assuming it succeeds, a typical (and minimal) cmake command will be</p>
 <div class="fragment"><div class="line">mkdir -p build &amp;&amp; cd build</div>
@@ -103,33 +105,36 @@ Compiling</h1>
 <div class="line">      -DHYPERBEAM_HDF5=[path to mwa_full_embedded_element_pattern.h5] \</div>
 <div class="line">      ..</div>
 </div><!-- fragment --><p>The HYPERBEAM_HDF5 file can be supplied upon request, if it is not provided as part of the mwa_hyperbeam library.</p>
-<p>If some of the dependencies are in non-standard locations, cmake can be helped by setting the following cmake variables (using the -DVARIABLE=value syntax): </p><div class="fragment"><div class="line">PAL_ROOT_DIR</div>
+<p>If some of the dependencies are in non-standard locations, cmake can be helped by setting the following cmake variables (using the -DVARIABLE=value syntax):</p>
+<div class="fragment"><div class="line">PAL_ROOT_DIR</div>
 <div class="line">CFITSIO_ROOT_DIR</div>
 <div class="line">PSRFITS_UTILS_ROOT_DIR</div>
 <div class="line">HYPERBEAM_ROOT</div>
 <div class="line">MWALIB_ROOT</div>
 <div class="line">VDIFIO_ROOT</div>
-</div><!-- fragment --><p>Other optional variables can be set: </p><div class="fragment"><div class="line">RUNTIME_DIR  -- Where to install needed runtime files (e.g. pq_phase_correction.txt)</div>
-</div><!-- fragment --><p>Compilation and installation: </p><div class="fragment"><div class="line">make</div>
+</div><!-- fragment --><p>Other optional variables can be set:</p>
+<div class="fragment"><div class="line">RUNTIME_DIR  -- Where to install runtime files (e.g. pq_phase_correction.txt)</div>
+</div><!-- fragment --><p>Compilation and installation:</p>
+<div class="fragment"><div class="line">make</div>
 <div class="line">make install</div>
 </div><!-- fragment --><h1><a class="anchor" id="installationapplications"></a>
 Applications</h1>
 <p>The following applications are built along with the vcsbeam library. The table lists each application's dependencies ('Y' = required, 'C' = required only at compile time):</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
-<th class="markdownTableHeadNone"></th><th class="markdownTableHeadCenter">CUDA   </th><th class="markdownTableHeadCenter">MPI   </th><th class="markdownTableHeadCenter">PAL   </th><th class="markdownTableHeadCenter">cfitsio   </th><th class="markdownTableHeadCenter">psrfits_utils   </th><th class="markdownTableHeadCenter">mwa_hyperbeam   </th><th class="markdownTableHeadCenter">mwalib   </th><th class="markdownTableHeadCenter">vdifio   </th><th class="markdownTableHeadCenter">xGPU    </th></tr>
+<th class="markdownTableHeadLeft"></th><th class="markdownTableHeadCenter">CUDA   </th><th class="markdownTableHeadCenter">MPI   </th><th class="markdownTableHeadCenter">PAL   </th><th class="markdownTableHeadCenter">cfitsio   </th><th class="markdownTableHeadCenter">psrfits   </th><th class="markdownTableHeadCenter">hyperbeam   </th><th class="markdownTableHeadCenter">mwalib   </th><th class="markdownTableHeadCenter">vdifio   </th><th class="markdownTableHeadCenter">xGPU    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>fine_pfb_offline</code>   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<td class="markdownTableBodyLeft"><code>fine_pfb_offline</code>   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>make_mwa_incoh_beam</code>   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<td class="markdownTableBodyLeft"><code>make_mwa_incoh_beam</code>   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>make_mwa_tied_array_beam</code>   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td></tr>
+<td class="markdownTableBodyLeft"><code>make_mwa_tied_array_beam</code>   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>mwa_track_primary_beam_response</code>   </td><td class="markdownTableBodyCenter">C   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<td class="markdownTableBodyLeft"><code>mwa_track_primary_beam_response</code>   </td><td class="markdownTableBodyCenter">C   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>mwa_mwa_tied_array_beam_psf</code>   </td><td class="markdownTableBodyCenter">C   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<td class="markdownTableBodyLeft"><code>mwa_mwa_tied_array_beam_psf</code>   </td><td class="markdownTableBodyCenter">C   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>offline_correlator</code>   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">C   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td></tr>
+<td class="markdownTableBodyLeft"><code>offline_correlator</code>   </td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">C   </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">Y   </td></tr>
 </table>
 <p>Only those applications use dependencies are all present will be compiled and installed. </p>
 </div></div><!-- contents -->

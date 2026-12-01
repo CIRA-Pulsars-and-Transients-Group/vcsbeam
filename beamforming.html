@@ -98,7 +98,11 @@ $(function() {
 <p>Conceptually, we describe beamforming as consisting of the following distinct steps:</p>
 <ol type="1">
 <li>Generating and applying the calibration Jones matrices to the voltages measured at each tile, (i.e. multiplying \({\bf J}_{a,f}^{-1}\) to \({\bf v}_{a,f}\)),</li>
+</ol>
+<ol type="1">
 <li>Shifting the signals from each tile in time to account for the signal delay from the look-direction to each tile, due to the geometric layout of the MWA tiles ("phasing up"), (i.e. multiplying \(e^{i\varphi_{a,f}})\), and</li>
+</ol>
+<ol type="1">
 <li>Averaging over the tiles.</li>
 </ol>
 <p>For some operating modes, VCSBeam also performs <em>detection</em>, which means forming Stokes parameters, also described below.</p>
@@ -108,11 +112,7 @@ Generating and applying the calibration solutions</h1>
 <p>The Jones matrix consists of a <em>direction independent</em> component, \({\bf D}_a\), and a <em>direction dependent</em> component, \({\bf B}_{a,f}\), such that </p><p class="formulaDsp">
 \[ {\bf J}_{a,f} = {\bf D}_a {\bf B}_{a,f} \]
 </p>
-<p> \({\bf D}_a\), which only depends on the antenna, is the <em>instrumental calibration solution</em>. It is obtained using separate, dedicated calibration software, and VCSBeam currently supports solutions in two formats:</p>
-<ol type="1">
-<li>The <a class="el" href="fileformats.html#rtsfileformat">RTS format</a>, and</li>
-<li>The <a class="el" href="fileformats.html#offringafileformat">Offringa file format</a>.</li>
-</ol>
+<p> \({\bf D}_a\), which only depends on the antenna, is the <em>instrumental calibration solution</em>. It is obtained using separate, dedicated calibration software, and VCSBeam currently supports solutions in two formats: the native <a class="el" href="fileformats.html#hyperdrivefileformat">Hyperdrive FITS format</a> and the <a class="el" href="fileformats.html#offringafileformat">Offringa file format</a>.</p>
 <p>\({\bf B}_{a,f}\), which formally depends on both antenna <em>and</em> frequency, is the <em>beam model</em>. If all antennas were identical, the beam model would only depend on frequency, and we could write simply \({\bf B}_f\). In reality, antennas can differ because individual dipole elements can fail at different times. These failures, when detected, are recorded in an observation's metadata, and are used by VCSBeam to obtain beam models for every configuration of live/dead dipoles that are present in a given observation.</p>
 <p>The beam models themselves are calculated using <a href="https://github.com/MWATelescope/mwa_hyperdrive">Hyperbeam</a>, which implements the FEE beam model described in <a href="https://www.cambridge.org/core/journals/publications-of-the-astronomical-society-of-australia/article/calibration-and-stokes-imaging-with-full-embedded-element-primary-beam-model-for-the-murchison-widefield-array/FBA84B9EB94000BD6258A8F75840C476#">Sokolowski et al. (2017)</a>.</p>
 <p>The product obtained by multiplying \({\bf J}^{-1}\) to the voltage data is </p><p class="formulaDsp">
@@ -123,6 +123,8 @@ Phasing up</h1>
 <p>Phasing up refers to the process of accounting for the fact that each antenna will "see" an astrophysical signal arriving at a different time due to</p>
 <ol type="1">
 <li>Its location relative to the source, and</li>
+</ol>
+<ol type="1">
 <li>The different lengths of the cables that connect the antennas to the rest of the system.</li>
 </ol>
 <p>Accounting for these time differences can be achieved either by a simple shift in the time domain, or, equivalently, the application of a phase ramp in the frequency domain, via the shift theorem. The latter is what's implemented in VCSBeam, as indicated by the \(e^{i\varphi}\) term in the expression above. Thus, the result of phasing up is </p><p class="formulaDsp">

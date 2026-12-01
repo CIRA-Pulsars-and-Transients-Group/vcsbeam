@@ -1,7 +1,5 @@
 var searchData=
 [
-  ['read_5fbandpass_5ffile_128',['read_bandpass_file',['../calibration_8c.html#ab65250156b33e681e092f6e7136ad015',1,'calibration.c']]],
-  ['read_5fdijones_5ffile_129',['read_dijones_file',['../calibration_8c.html#abff2c478f69b67bd1a687641d00b3a6a',1,'calibration.c']]],
   ['read_5fnext_5fsecond_5ffrom_5fbuffer_130',['read_next_second_from_buffer',['../metadata_8c.html#adaca07b2c94c23713c8839264830a611',1,'metadata.c']]],
   ['reciprocal_5fcomplex_131',['reciprocal_complex',['../jones_8c.html#a01c08669a45dd06f3a8143c7e044d6c0',1,'jones.c']]],
   ['remove_5freference_5fphase_132',['remove_reference_phase',['../calibration_8c.html#a0de6354de82a5e61372f4a7526f18b77',1,'calibration.c']]],
