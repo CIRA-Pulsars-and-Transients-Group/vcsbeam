@@ -60,7 +60,8 @@ void vdif_write_second( struct vdifinfo *vf, vdif_header *vhdr,
     while  (offset_out_vdif < vf->block_size) {
 
         // Add the current header
-        memcpy( (out_buffer_8_vdif + offset_out_vdif), vhdr, VDIF_HEADER_BYTES );
+        // (block_size is a whole number of frames, so a header always fits)
+        memcpy( (out_buffer_8_vdif + offset_out_vdif), vhdr, VDIF_HEADER_BYTES ); // flawfinder: ignore
 
         // Offset into the output array
         offset_out_vdif += VDIF_HEADER_BYTES;
@@ -105,10 +106,10 @@ void vdif_write_data( struct vdifinfo *vf, int8_t *output )
     // form the filename
     // there is a standard naming convention
     char  filename[1030];
-    sprintf( filename, "%s.vdif", vf->basefilename );
+    snprintf( filename, sizeof(filename), "%s.vdif", vf->basefilename );
 
     //fprintf(stderr,"Attempting to open VDIF file for writing: %s\n",filename);
-    FILE *fs = fopen( filename, "a" );
+    FILE *fs = fopen( filename, "a" ); // flawfinder: ignore (path is user-specified)
     fwrite( output, vf->block_size, 1, fs );
     fclose( fs );
 
@@ -136,8 +137,8 @@ void vdif_write_data( struct vdifinfo *vf, int8_t *output )
     ascii_header_set( ascii_header, "NDIM",       "%d", vf->iscomplex+1 );
     ascii_header_set( ascii_header, "NPOL",       "%d", vf->npol        );
 
-    sprintf( filename, "%s.hdr", vf->basefilename );
-    fs = fopen( filename,"w" );
+    snprintf( filename, sizeof(filename), "%s.hdr", vf->basefilename );
+    fs = fopen( filename,"w" ); // flawfinder: ignore (path is user-specified)
     fwrite( ascii_header, MWA_HEADER_SIZE, 1, fs );
     fclose( fs );
 
@@ -158,7 +159,7 @@ void vmPopulateVDIFHeader(
         double           sec_offset )
 {
     // Write log message
-    sprintf( vm->log_message, "Preparing headers for output (receiver channel %lu)",
+    snprintf( vm->log_message, sizeof(vm->log_message), "Preparing headers for output (receiver channel %lu)",
             vm->obs_metadata->metafits_coarse_chans[vm->coarse_chan_idxs_to_process[0]].rec_chan_number );
     logger_timed_message( vm->log, vm->log_message );
 
@@ -186,7 +187,7 @@ void vmPopulateVDIFHeader(
         vm->vf[p].dataarraylength = (vm->vf[p].nchan * (vm->vf[p].iscomplex+1) * vm->vf[p].samples_per_frame); // = 512
         vm->vf[p].frame_length  = vm->vf[p].dataarraylength + VDIF_HEADER_BYTES;                       // = 544
         vm->vf[p].threadid      = 0;
-        sprintf( vm->vf[p].stationid, "mw" );
+        snprintf( vm->vf[p].stationid, sizeof(vm->vf[p].stationid), "mw" );
 
         vm->vf[p].frame_rate = vm->fine_sample_rate;                                                      // = 10000
         vm->vf[p].block_size = vm->vf[p].frame_length * vm->vf[p].frame_rate;                              // = 5440000
@@ -209,34 +210,34 @@ void vmPopulateVDIFHeader(
         setVDIFFrameMJDSec( &vm->vhdr, mjdsec );
         setVDIFFrameNumber( &vm->vhdr, 0 );
 
-        strcpy( vm->vf[p].exp_name, vm->obs_metadata->project_id );
+        snprintf( vm->vf[p].exp_name, sizeof(vm->vf[p].exp_name), "%s", vm->obs_metadata->project_id );
         snprintf( vm->vf[p].scan_name, 17, "%d", vm->obs_metadata->obs_id );
 
         vm->vf[p].b_scales   = (float *)malloc( sizeof(float) * vm->vf[p].nchan );
         vm->vf[p].b_offsets  = (float *)malloc( sizeof(float) * vm->vf[p].nchan );
         vm->vf[p].got_scales = 1;
 
-        strncpy( vm->vf[p].telescope, "MWA", 24);
-        strncpy( vm->vf[p].obs_mode,  "PSR", 8);
+        snprintf( vm->vf[p].telescope, sizeof(vm->vf[p].telescope), "%s", "MWA" );
+        snprintf( vm->vf[p].obs_mode, sizeof(vm->vf[p].obs_mode), "%s", "PSR" );
 
         // Determine the RA and Dec strings
         double ra2000  = beam_geom_vals[p].mean_ra  * R2D;
         double dec2000 = beam_geom_vals[p].mean_dec * R2D;
 
-        dec2hms(vm->vf[p].ra_str,  ra2000/15.0, 0); // 0 = no '+' sign
-        dec2hms(vm->vf[p].dec_str, dec2000,     1); // 1 = with '+' sign
+        dec2hms(vm->vf[p].ra_str, sizeof(vm->vf[p].ra_str), ra2000/15.0, 0); // 0 = no '+' sign
+        dec2hms(vm->vf[p].dec_str, sizeof(vm->vf[p].dec_str), dec2000,     1); // 1 = with '+' sign
 
-        strncpy( vm->vf[p].date_obs, time_utc, sizeof(time_utc) );
+        snprintf( vm->vf[p].date_obs, sizeof(vm->vf[p].date_obs), "%s", time_utc );
 
         vm->vf[p].MJD_start  = mjd_start;
         vm->vf[p].sec_offset = sec_offset;
         vm->vf[p].MJD_epoch  = beam_geom_vals->intmjd + beam_geom_vals->fracmjd;
         vm->vf[p].fctr       = vm->obs_metadata->metafits_coarse_chans[coarse_chan_idx].chan_centre_hz / 1e6; // (MHz)
         vm->vf[p].npol       = 2;
-        strncpy( vm->vf[p].source, "unset", 24 );
+        snprintf( vm->vf[p].source, sizeof(vm->vf[p].source), "%s", "unset" );
 
         // The output file basename
-        sprintf( vm->vf[p].basefilename, "%s_%s_%s_%s_ch%03ld",
+        snprintf( vm->vf[p].basefilename, sizeof(vm->vf[p].basefilename), "%s_%s_%s_%s_ch%03ld",
                  vm->vf[p].exp_name,
                  vm->vf[p].scan_name,
                  vm->vf[p].ra_str,

@@ -505,9 +505,10 @@ void calc_normalised_beam_response( FEEBeam *beam, double az, double za, double 
     }
 
     // Optionally apply the parallactic angle correction
-    double P[NCOMPLEXELEMENTS]; // (Real-valued) parallactic angle correction matrix
     if (apply_pa_correction)
     {
+        double P[NCOMPLEXELEMENTS]; // (Real-valued) parallactic angle correction matrix
+
         // Calculate the parallactic angle correction
         parallactic_angle_correction( P, MWA_LATITUDE_RADIANS, az, za );
 

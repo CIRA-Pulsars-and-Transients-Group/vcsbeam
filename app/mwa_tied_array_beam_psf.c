@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <getopt.h>
 #include <string.h>
+#include <limits.h>
 #include <assert.h>
 #include <time.h>
 
@@ -65,9 +66,6 @@ int main(int argc, char **argv)
     beam_geom bg, arrf_bg;
     double mjd;
     double az, za; // Shorthand for azimuth and zenith angle
-    double IQUV[4];
-    double array_factor;
-
     vm.npointing = 1;
     vm.coarse_chan_idx = 0; // <-- just a dummy for initially setting up the primary beam struct
     vmCreatePrimaryBeam( &vm );
@@ -97,7 +95,7 @@ int main(int argc, char **argv)
             "# Frequency:            %f MHz\n"
             "#\n"
             "# 1            2            3   4   5   6 |\n"
-            "# RA (hours) | Dec (degs) | Array_factor  |\n",
+            "# RA (hours) | Dec (degs) | Array_factor  |\n"
             "#                         | I | Q | U | V |\n",
             vm.obs_metadata->sched_start_mjd,
             vm.obs_metadata->az_deg, vm.obs_metadata->za_deg,
@@ -113,20 +111,19 @@ int main(int argc, char **argv)
     za = PIBY2 - bg.el;
 
     // Loop over RA
-    int X_idx, Y_idx;
-    double X, Y;
     gpuDoubleComplex *J = (gpuDoubleComplex*)malloc( 4*sizeof(gpuDoubleComplex) );
-    for (X_idx = 0; X_idx < opts.width_pixels; X_idx++)
+    for (int X_idx = 0; X_idx < opts.width_pixels; X_idx++)
     {
-        X = X0 + X_idx*dX;
+        double X = X0 + X_idx*dX;
 
         // Loop over Dec
-        for (Y_idx = 0; Y_idx < opts.height_pixels; Y_idx++)
+        for (int Y_idx = 0; Y_idx < opts.height_pixels; Y_idx++)
         {
-            Y = Y0 + Y_idx*dY;
+            double Y = Y0 + Y_idx*dY;
 
             calc_beam_geom( X, Y, mjd, &arrf_bg );
-            array_factor = calc_array_factor( vm.obs_metadata, freq_hz, &arrf_bg, &bg );
+            double IQUV[4];
+            double array_factor = calc_array_factor( vm.obs_metadata, freq_hz, &arrf_bg, &bg );
 
             calc_normalised_beam_response( vm.pb.beam, az, za, freq_hz, delays, amps, IQUV, J, true );
 
@@ -197,7 +194,6 @@ void mwa_tied_array_beam_psf_parse_cmdline(
 
     if (argc > 1)
     {
-        int c;
         while (1)
         {
             static struct option long_options[] = {
@@ -216,7 +212,7 @@ void mwa_tied_array_beam_psf_parse_cmdline(
             };
 
             int option_index = 0;
-            c = getopt_long( argc, argv, "d:D:f:hm:o:r:R:x:X:y:Y:", long_options, &option_index);
+            int c = getopt_long( argc, argv, "d:D:f:hm:o:r:R:x:X:y:Y:", long_options, &option_index); // flawfinder: ignore (glibc getopt_long is safe)
 
             if (c == -1)
                 break;
@@ -224,12 +220,10 @@ void mwa_tied_array_beam_psf_parse_cmdline(
             switch( c )
             {
                 case 'd':
-                    opts->dec_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->dec_str, optarg );
+                    opts->dec_str = strdup( optarg );
                     break;
                 case 'D':
-                    opts->dec_image_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->dec_image_str, optarg );
+                    opts->dec_image_str = strdup( optarg );
                     break;
                 case 'f':
                     opts->freq_MHz = atof( optarg );
@@ -239,11 +233,10 @@ void mwa_tied_array_beam_psf_parse_cmdline(
                     exit(EXIT_SUCCESS);
                     break;
                 case 'm':
-                    opts->metafits = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->metafits, optarg );
+                    opts->metafits = strdup( optarg );
                     break;
                 case 'o':
-                    opts->fout = fopen( optarg, "w" );
+                    opts->fout = fopen( optarg, "w" ); // flawfinder: ignore (path is user-specified)
                     if (opts->fout == NULL)
                     {
                         fprintf( stderr, "error: could not open file '%s' for writing\n", optarg );
@@ -251,12 +244,10 @@ void mwa_tied_array_beam_psf_parse_cmdline(
                     }
                     break;
                 case 'r':
-                    opts->ra_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->ra_str, optarg );
+                    opts->ra_str = strdup( optarg );
                     break;
                 case 'R':
-                    opts->ra_image_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->ra_image_str, optarg );
+                    opts->ra_image_str = strdup( optarg );
                     break;
                 case 'x':
                     opts->width_deg = atof( optarg );
@@ -265,10 +256,10 @@ void mwa_tied_array_beam_psf_parse_cmdline(
                     opts->height_deg = atof( optarg );
                     break;
                 case 'X':
-                    opts->width_pixels = atoi( optarg );
+                    opts->width_pixels = (int)parse_long_option( "mwa_tied_array_beam_psf_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'Y':
-                    opts->height_pixels = atoi( optarg );
+                    opts->height_pixels = (int)parse_long_option( "mwa_tied_array_beam_psf_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 default:
                     fprintf( stderr, "error: unrecognised option '%s'\n", optarg );
@@ -295,14 +286,12 @@ void mwa_tied_array_beam_psf_parse_cmdline(
 
     if (opts->ra_image_str == NULL)
     {
-        opts->ra_image_str = (char *)malloc( strlen(opts->ra_str) + 1 );
-        strcpy( opts->ra_image_str, opts->ra_str );
+        opts->ra_image_str = strdup( opts->ra_str );
     }
 
     if (opts->dec_image_str == NULL)
     {
-        opts->dec_image_str = (char *)malloc( strlen(opts->dec_str) + 1 );
-        strcpy( opts->dec_image_str, opts->dec_str );
+        opts->dec_image_str = strdup( opts->dec_str );
     }
 }
 

@@ -6,8 +6,12 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <errno.h>
+#include <limits.h>
 #include <time.h>
 #include <string.h>
+#include <unistd.h>
+#include <stdbool.h>
 #include <mwalib.h>
 
 #include "vcsbeam.h"
@@ -200,22 +204,19 @@ void vmBindObsData(
     vm->coarse_chan_idxs_to_process = (int *)malloc( vm->num_coarse_chans_to_process * sizeof(int) );
     vm->cal_coarse_chan_idxs_to_process = (int *)malloc( vm->num_coarse_chans_to_process * sizeof(int) );
 
-    int g;
-    for (g = 0; g < vm->num_gps_seconds_to_process; g++)
+    for (int g = 0; g < vm->num_gps_seconds_to_process; g++)
     {
         vm->gps_seconds_to_process[g] = g + first_gps_second;
     }
 
-    int c;
-    for (c = 0; c < num_coarse_chans_to_process; c++)
+    for (int c = 0; c < num_coarse_chans_to_process; c++)
     {
         vm->coarse_chan_idxs_to_process[c] = c + first_coarse_chan_idx;
         vm->cal_coarse_chan_idxs_to_process[c] = c + first_coarse_chan_idx;
     }
 
     // Copy across the data directory
-    vm->datadir = (char *)malloc( strlen( datadir ) + 1 );
-    strcpy( vm->datadir, datadir );
+    vm->datadir = strdup( datadir );
 
     vmGetVoltageMetadata( vm );
 
@@ -251,15 +252,32 @@ void vmBindObsData(
 }
 
 /**
+ * Sets the list of calibration files (used for hyperdrive solutions, which come
+ * as one file per contiguous subband).
+ *
+ * @param vm     The VCSBeam context struct
+ * @param nfiles The number of files
+ * @param files  The file names (e.g. the expansion of a shell glob). They are copied.
+ *
+ * If this is not called, `vm->cal.caldir` alone is used.
+ */
+void vmBindCalibrationFiles( vcsbeam_context *vm, int nfiles, char **files )
+{
+    vm->cal.ncal_files = nfiles;
+    vm->cal.cal_files  = (char **)malloc( nfiles * sizeof(char *) );
+    for (int i = 0; i < nfiles; i++)
+        vm->cal.cal_files[i] = strdup( files[i] );
+}
+
+/**
  * Binds a calibration solution to the VCSBeam context.
  *
  * @param vm The VCSBeam context struct
  * @param num_coarse_chans_to_process The number of coarse channels to process
- * @param caldir The directory containing RTS solution files, OR the path of
- *        an Offringa-style calibration solution file
- * @param cal_type Either `CAL_RTS` or `CAL_OFFRINGA`
- * @param use_bandpass Whether to include the Bandpass information (relevant
- *        for RTS solutions only)
+ * @param caldir The path of a hyperdrive FITS solution file (the first, if there
+ *        are several; see vmBindCalibrationFiles()), OR the path of an
+ *        Offringa-style calibration solution file
+ * @param cal_type Either `CAL_HYPERDRIVE` or `CAL_OFFRINGA`
  * @param picket_fence Whether the input data is picket fence data. if so, 
  *        assume the calibration solution has the same set of channels as 
  *        the input data
@@ -270,17 +288,14 @@ void vmBindCalibrationData( vcsbeam_context *vm,
         int     num_coarse_chans_to_process,
         char   *caldir,
         int     cal_type,
-        bool    use_bandpass,  // only relevant for RTS observations
         bool    picket_fence,
         char   *flags_file )
 {
-    // Set the calibration type (either RTS or Offringa)
+    // Set the calibration type (either Hyperdrive or Offringa)
     vm->cal.cal_type     = cal_type;
-    vm->cal.use_bandpass = use_bandpass;
     vm->cal.picket_fence = picket_fence;
 
-    vm->cal.caldir       = (char *)malloc( strlen( caldir ) + 1 );
-    strcpy( vm->cal.caldir, caldir );
+    vm->cal.caldir = strdup( caldir );
 
     if (picket_fence)
     {
@@ -292,8 +307,7 @@ void vmBindCalibrationData( vcsbeam_context *vm,
 
     if (flags_file != NULL)
     {
-        vm->cal.flags_file   = (char *)malloc( strlen( flags_file ) + 1 );
-        strcpy( vm->cal.flags_file, flags_file );
+        vm->cal.flags_file = strdup( flags_file );
     }
     else
         vm->cal.flags_file = NULL;
@@ -304,17 +318,22 @@ void vmBindCalibrationData( vcsbeam_context *vm,
  *
  * @param vm The VCSBeam context struct
  *
- * Calls either vmLoadRTSSolution() or vmLoadOffringaSolution() depending
- * on whether `vm&rarr;cal.cal_type` is set to `CAL_RTS` or `CAL_OFFRINGA`.
+ * Calls vmLoadHyperdriveSolution() or vmLoadOffringaSolution() depending on
+ * whether `vm&rarr;cal.cal_type` is set to `CAL_HYPERDRIVE` or `CAL_OFFRINGA`.
  * Afterwards, vmSetCustomTileFlags() is called.
  */
 void vmReadCalibration( vcsbeam_context *vm )
 {
     // Read in the calibration data from file
-    if (vm->cal.cal_type == CAL_RTS)
-        vmLoadRTSSolution( vm );
+    if (vm->cal.cal_type == CAL_HYPERDRIVE)
+        vmLoadHyperdriveSolution( vm );
     else if (vm->cal.cal_type == CAL_OFFRINGA)
         vmLoadOffringaSolution( vm );
+    else
+    {
+        fprintf( stderr, "Error: Unknown calibration solution type (%d)\n", vm->cal.cal_type );
+        exit(EXIT_FAILURE);
+    }
 
     // Flag extra tiles that need flagging
     vmSetCustomTileFlags( vm );
@@ -332,8 +351,7 @@ void vmReadCalibration( vcsbeam_context *vm )
  */
 Antenna *find_antenna_by_name( MetafitsMetadata *obs_metadata, char *tile_name )
 {
-    int i;
-    for (i = 0; i < (int)(obs_metadata->num_ants); i++)
+    for (int i = 0; i < (int)(obs_metadata->num_ants); i++)
     {
         if (strcmp( tile_name, obs_metadata->antennas[i].tile_name ) == 0)
             return &(obs_metadata->antennas[i]);
@@ -995,7 +1013,7 @@ void read_next_second_from_buffer(vcsbeam_context *vm,
         vmsb->capacity = vm->seconds_per_file * (desired_seconds_in_buffer / vm->seconds_per_file);
         size_t total_bytes = vm->bytes_per_second * vmsb->capacity;
        
-        sprintf(vm->log_message, "read_next_second_from_buffer: will allocate %.4f GiB for 'seconds_buffer', "
+        snprintf(vm->log_message, sizeof(vm->log_message), "read_next_second_from_buffer: will allocate %.4f GiB for 'seconds_buffer', "
             "corresponding to %lu seconds.", (total_bytes / (1024.0f * 1024.0f * 1024.0f)), vmsb->capacity);
         logger_message(vm->log, vm->log_message);
         
@@ -1015,7 +1033,7 @@ void read_next_second_from_buffer(vcsbeam_context *vm,
         size_t n_timesteps_to_read = seconds_to_read / vm->seconds_per_file;
         size_t end_timestep_idx = vmsb->current_timestep_idx + n_timesteps_to_read;
         size_t read_size = ((size_t) vm->bytes_per_second) * vm->seconds_per_file;
-        sprintf(vm->log_message, "read_next_second_from_buffer: will now read %zu seconds into the buffer.\n", seconds_to_read);
+        snprintf(vm->log_message, sizeof(vm->log_message), "read_next_second_from_buffer: will now read %zu seconds into the buffer.\n", seconds_to_read);
         logger_message(vm->log, vm->log_message);
         // Read multiple (file) timesteps in parallel using OpenMP
         #pragma omp parallel for schedule(static)
@@ -1036,8 +1054,15 @@ void read_next_second_from_buffer(vcsbeam_context *vm,
     }
 
     char *source = vmsb->data + vmsb->count * vm->bytes_per_second;
-    // read the next seocond into the actual VCSBeam buffer.
-    memcpy(buffer_ptr, source, vm->bytes_per_second);
+    // read the next second into the actual VCSBeam buffer.
+    if (vm->bytes_per_second > buffer_len)
+    {
+        fprintf( stderr, "error: read_next_second_from_buffer: destination buffer "
+                "(%zu bytes) is smaller than one second of data (%zu bytes)\n",
+                buffer_len, (size_t)vm->bytes_per_second );
+        exit(EXIT_FAILURE);
+    }
+    memcpy(buffer_ptr, source, vm->bytes_per_second); // flawfinder: ignore (size checked above)
     vmsb->count += 1;
 }
 
@@ -1070,13 +1095,13 @@ vm_error vmReadNextSecond( vcsbeam_context *vm )
     vm->v->locked = true;
 
     int coarse_chan_idx = vm->coarse_chan_idxs_to_process[0];
-    sprintf( vm->log_message, "--- Processing GPS second %ld [%lu/%lu], Coarse channel %lu [%d/%d] ---",
+    snprintf( vm->log_message, sizeof(vm->log_message), "--- Processing GPS second %lu [%lu/%lu], Coarse channel %lu [%d/%d] ---",
                 gps_second,
                 timestep_idx+1,
                 ntimesteps,
-                vm->obs_metadata->metafits_coarse_chans[coarse_chan_idx].rec_chan_number,
-                coarse_chan_idx,
-                vm->num_coarse_chans_to_process );
+                vm->obs_metadata->metafits_coarse_chans[coarse_chan_idx].rec_chan_number,  // x1.28 to get centre freq. in MHz 
+                vm->coarse_chan_idx + 1,  // 1-based channel index
+                vm->ncoarse_chans );  // total number of coarse channels processing
     logger_timed_message( vm->log, vm->log_message );
 
     logger_start_stopwatch( vm->log, "read", true );
@@ -1154,8 +1179,7 @@ void vmCreateCudaStreams( vcsbeam_context *vm )
 {
     vm->streams = (gpuStream_t *)malloc( vm->npointing * sizeof(gpuStream_t) );
 
-    unsigned int p;
-    for (p = 0; p < vm->npointing; p++)
+    for (unsigned int p = 0; p < vm->npointing; p++)
     {
         gpuStreamCreate( &(vm->streams[p]) );
     }
@@ -1170,8 +1194,7 @@ void vmCreateCudaStreams( vcsbeam_context *vm )
  */
 void vmDestroyCudaStreams( vcsbeam_context *vm )
 {
-    unsigned int p;
-    for (p = 0; p < vm->npointing; p++)
+    for (unsigned int p = 0; p < vm->npointing; p++)
     {
         gpuStreamDestroy( vm->streams[p] );
     }
@@ -1243,6 +1266,44 @@ void vmSetNumPointings( vcsbeam_context *vm, unsigned int npointings )
 }
 
 /**
+ * Builds the variant of a voltage filename in which the receiver channel
+ * number is not zero-padded.
+ *
+ * @param[in]  padded   The filename (or path) with the channel zero-padded to
+ *                      three digits, as generated by mwalib
+ * @param[in]  rec_chan The receiver channel number
+ * @param[out] out      A buffer for the new name
+ * @param[in]  outsize  The size of `out`
+ * @return `true` if a different name was produced, `false` if there is no
+ *         alternative (e.g. the channel number already has three digits)
+ *
+ * MWAX VCS ".sub" files are written without zero-padding the channel number,
+ * whereas mwalib expects three digits. The channel number is the last
+ * occurrence of the padded number in the name.
+ */
+static bool unpadded_chan_filename( const char *padded, int rec_chan, char *out, size_t outsize )
+{
+    char padded_chan[16], plain_chan[16];
+    int padded_len = snprintf( padded_chan, sizeof(padded_chan), "%03d", rec_chan );
+    int plain_len  = snprintf( plain_chan,  sizeof(plain_chan),  "%d",   rec_chan );
+    if (padded_len <= 0 || (size_t)padded_len >= sizeof(padded_chan) ||
+        plain_len  <= 0 || (size_t)plain_len  >= sizeof(plain_chan) ||
+        padded_len == plain_len)
+        return false;
+
+    // Find the last occurrence of the padded channel number
+    const char *found = NULL;
+    for (const char *p = strstr( padded, padded_chan ); p != NULL; p = strstr( p + 1, padded_chan ))
+        found = p;
+    if (found == NULL)
+        return false;
+
+    int n = snprintf( out, outsize, "%.*s%s%s",
+            (int)(found - padded), padded, plain_chan, found + padded_len );
+    return (n > 0 && (size_t)n < outsize);
+}
+
+/**
  * Creates a list of file names for the input data.
  *
  * @param vm The VCSBeam context struct
@@ -1285,36 +1346,78 @@ void vmCreateFilenames( vcsbeam_context *vm )
     vm->nfiletimes = (file_end_timestep_second - file_start_timestep_second)/vm->seconds_per_file + 1;
     vm->nfiles = ncoarse_chans * vm->nfiletimes;
 
-    uint64_t gps_second;
-
     // Allocate memory for the file name list
-    char filename[MAX_COMMAND_LENGTH]; // Just the mwalib-generated filename (without the path)
     vm->filenames = (char **)malloc( vm->nfiles * ncoarse_chans * sizeof(char *) ); // The full array of filenames, including the paths
 
     // Allocate memory and write filenames
-    unsigned int t_idx, f_idx;
-    uintptr_t c_idx;
-    for (t_idx = 0; t_idx < vm->nfiletimes; t_idx++)
+    int nunpadded = 0;         // The number of files found only with unpadded channel numbers
+    bool *is_unpadded = (bool *)calloc( vm->nfiles, sizeof(bool) ); // Which files those are
+    for (unsigned int t_idx = 0; t_idx < vm->nfiletimes; t_idx++)
     {
         // Get the GPS second for this time index
         //printf("gps_second = file_start_timestep_second + t_idx*vm->seconds_per_file\n");
 
-        gps_second = file_start_timestep_second + t_idx*vm->seconds_per_file;
+        uint64_t gps_second = file_start_timestep_second + t_idx*vm->seconds_per_file;
         //printf("   %lu = %lu + %d*%d\n", gps_second, file_start_timestep_second, t_idx, vm->seconds_per_file);
 
-        for (c_idx = coarse_chan_idx; c_idx < coarse_chan_idx + ncoarse_chans; c_idx++)
+        for (uintptr_t c_idx = coarse_chan_idx; c_idx < coarse_chan_idx + ncoarse_chans; c_idx++)
         {
+            char filename[MAX_COMMAND_LENGTH]; // Just the mwalib-generated filename (without the path)
+
             //f_idx = second*ncoarse_chans + c_idx - coarse_chan_idx; // <-- this order seems to break mwalib (v0.9.4)
-            f_idx = (c_idx - coarse_chan_idx)*vm->nfiletimes + t_idx;
+            unsigned int f_idx = (c_idx - coarse_chan_idx)*vm->nfiletimes + t_idx;
             vm->filenames[f_idx] = (char *)malloc( MAX_COMMAND_LENGTH );
             memset( filename, 0, MAX_COMMAND_LENGTH );
 
             vmGetVoltFilename( vm, c_idx, gps_second, filename );
 
-            sprintf( vm->filenames[f_idx], "%s/%s",
+            snprintf( vm->filenames[f_idx], MAX_COMMAND_LENGTH, "%s/%s",
                     vm->datadir, filename );
+
+            // MWAX .sub files may or may not have the channel number zero-padded.
+            // Prefer mwalib's (padded) name, but fall back to the unpadded one
+            // if that is what is actually on disk.
+            // (access() is only an existence probe; mwalib opens the file later)
+            if (access( vm->filenames[f_idx], F_OK ) != 0) // flawfinder: ignore
+            {
+                char alt[MAX_COMMAND_LENGTH];
+                int rec_chan = vm->obs_metadata->metafits_coarse_chans[c_idx].rec_chan_number;
+                if (unpadded_chan_filename( vm->filenames[f_idx], rec_chan, alt, sizeof(alt) ) &&
+                        access( alt, F_OK ) == 0) // flawfinder: ignore
+                {
+                    snprintf( vm->filenames[f_idx], MAX_COMMAND_LENGTH, "%s", alt );
+                    is_unpadded[f_idx] = true;
+                    nunpadded++;
+                }
+            }
         }
     }
+
+    if (nunpadded > 0)
+    {
+        snprintf( vm->log_message, sizeof(vm->log_message),
+                "Note: %d of %d input files were found with channel numbers that are not "
+                "zero-padded to three digits:", nunpadded, vm->nfiles );
+        logger_timed_message( vm->log, vm->log_message );
+        const int max_listed = 5;
+        int nlisted = 0;
+        for (int i = 0; i < vm->nfiles && nlisted < max_listed; i++)
+        {
+            if (is_unpadded[i])
+            {
+                snprintf( vm->log_message, sizeof(vm->log_message), "    %s", vm->filenames[i] );
+                logger_timed_message( vm->log, vm->log_message );
+                nlisted++;
+            }
+        }
+        if (nunpadded > max_listed)
+        {
+            snprintf( vm->log_message, sizeof(vm->log_message),
+                    "    ... and %d more", nunpadded - max_listed );
+            logger_timed_message( vm->log, vm->log_message );
+        }
+    }
+    free( is_unpadded );
 }
 
 /**
@@ -1498,17 +1601,9 @@ void vmLoadCalMetafits( vcsbeam_context *vm, char *filename )
 void vmGetVoltageMetadata( vcsbeam_context *vm )
 {
     // Shorthand variables
-    unsigned long int begin_gps       = vm->gps_seconds_to_process[0];
-    int               nseconds        = vm->num_gps_seconds_to_process;
-    int               ncoarse_chans   = vm->num_coarse_chans_to_process;
+    int ncoarse_chans = vm->num_coarse_chans_to_process;
 
-    // If nseconds is an invalid number (<= 0), make it equal to the max possible for this obs
-    if (nseconds <= 0)
-    {
-        nseconds = vm->obs_metadata->num_metafits_timesteps - (begin_gps - vm->obs_metadata->metafits_timesteps[0].gps_time_ms/1000);
-    }
-
-    // Ditto for the ncoarse_chans
+    // Check that there is at least one coarse channel
     if (ncoarse_chans < 1)
     {
         fprintf( stderr, "error: vmGetVoltageMetadata: number of coarse chans must be >1\n" );
@@ -1521,8 +1616,7 @@ void vmGetVoltageMetadata( vcsbeam_context *vm )
     // Create an mwalib voltage context, voltage metadata, and new obs metadata (now with correct antenna ordering)
     // (MWALIB is expecting a const array, so we will give it one!)
     const char **voltage_files = (const char **)malloc( sizeof(char *) * vm->nfiles );
-    int i;
-    for (i = 0; i < vm->nfiles; i++)
+    for (int i = 0; i < vm->nfiles; i++)
     {
         voltage_files[i] = vm->filenames[i];
     }
@@ -1585,6 +1679,61 @@ long unsigned int get_relative_gps( MetafitsMetadata *obs_metadata, long int rel
 }
 
 /**
+ * Parses a string as a base-10 integer, checking the whole string and a range.
+ *
+ * @param[in]  str   The string to parse
+ * @param[in]  min   The smallest acceptable value
+ * @param[in]  max   The largest acceptable value
+ * @param[out] value The parsed value (only set on success)
+ * @return `true` if and only if the whole of `str` is an integer in the
+ *         range [`min`, `max`]
+ */
+bool parse_long( const char *str, long min, long max, long *value )
+{
+    if (str == NULL || str[0] == '\0')
+        return false;
+
+    char *end = NULL;
+    errno = 0;
+    long val = strtol( str, &end, 10 );
+    if (errno != 0 || end == str || *end != '\0' || val < min || val > max)
+        return false;
+
+    *value = val;
+    return true;
+}
+
+/**
+ * Parses a command line option argument as an integer, exiting on error.
+ *
+ * @param caller The name of the calling function (for the error message)
+ * @param option The option character (for the error message)
+ * @param str    The option's argument
+ * @param min    The smallest acceptable value
+ * @param max    The largest acceptable value
+ * @return The parsed value
+ *
+ * If `str` is not an integer in the range [`min`, `max`], an error message is
+ * printed and the program exits.
+ */
+long parse_long_option( const char *caller, int option, const char *str, long min, long max )
+{
+    long value = 0;
+    if (!parse_long( str, min, max, &value ))
+    {
+        if (max == INT_MAX)
+            fprintf( stderr, "error: %s: -%c argument must be an integer >= %ld\n",
+                    caller, option, min );
+        else
+            fprintf( stderr, "error: %s: -%c argument must be an integer between %ld and %ld\n",
+                    caller, option, min, max );
+        exit(EXIT_FAILURE);
+    }
+
+    return value;
+}
+
+/**
  * Gets the GPS second from a string representation of either a relative or
  * absolute value.
  *
@@ -1604,7 +1753,16 @@ long unsigned int parse_begin_string( MetafitsMetadata *obs_metadata, char *begi
 {
     // If the first character is '+' or '-', treat it as a relative time
     if (begin_str[0] == '+' || begin_str[0] == '-')
-        return get_relative_gps( obs_metadata, atol(begin_str) );
+    {
+        long relative;
+        if (!parse_long( begin_str, LONG_MIN, LONG_MAX, &relative ))
+        {
+            fprintf( stderr, "error: parse_begin_string: cannot parse '%s' as a valid relative gps time\n",
+                    begin_str );
+            exit(EXIT_FAILURE);
+        }
+        return get_relative_gps( obs_metadata, relative );
+    }
 
     // Otherwise, if the first character is not a number from 0 to 9, generate an error
     if (!(begin_str[0] >= '0' && begin_str[0] <= '9'))
@@ -1615,7 +1773,14 @@ long unsigned int parse_begin_string( MetafitsMetadata *obs_metadata, char *begi
     }
 
     // Otherwise, return the number itself
-    return atol(begin_str);
+    long gps_second;
+    if (!parse_long( begin_str, 0, LONG_MAX, &gps_second ))
+    {
+        fprintf( stderr, "error: parse_begin_string: cannot parse '%s' as a valid gps time\n",
+                begin_str );
+        exit(EXIT_FAILURE);
+    }
+    return gps_second;
 }
 
 
@@ -1645,11 +1810,21 @@ uintptr_t parse_coarse_chan_string( MetafitsMetadata *obs_metadata, char *begin_
     }
 
     // If the first character is '+' or '-', treat it as a relative time
-    if (begin_coarse_chan_str[0] == '+')
-        return atoi( begin_coarse_chan_str );
+    if (begin_coarse_chan_str[0] == '+' || begin_coarse_chan_str[0] == '-')
+    {
+        long relative;
+        if (!parse_long( begin_coarse_chan_str, INT_MIN, INT_MAX, &relative ))
+        {
+            fprintf( stderr, "error: parse_coarse_chan_string: cannot parse '%s' as a valid relative coarse channel\n",
+                    begin_coarse_chan_str );
+            exit(EXIT_FAILURE);
+        }
 
-    if (begin_coarse_chan_str[0] == '-')
-        return obs_metadata->num_metafits_coarse_chans + atoi( begin_coarse_chan_str );
+        if (begin_coarse_chan_str[0] == '+')
+            return (uintptr_t)relative;
+
+        return obs_metadata->num_metafits_coarse_chans + relative;
+    }
 
     // Otherwise, if the first character is not a number from 0 to 9, generate an error
     if (!(begin_coarse_chan_str[0] >= '0' && begin_coarse_chan_str[0] <= '9'))
@@ -1660,9 +1835,16 @@ uintptr_t parse_coarse_chan_string( MetafitsMetadata *obs_metadata, char *begin_
     }
 
     // Otherwise, find the coarse channel with this receiver number
-    uintptr_t coarse_chan_idx;
-    for (coarse_chan_idx = 0; coarse_chan_idx < obs_metadata->num_metafits_coarse_chans; coarse_chan_idx++)
-        if (obs_metadata->metafits_coarse_chans[coarse_chan_idx].rec_chan_number == (uintptr_t)atoi(begin_coarse_chan_str))
+    long rec_chan;
+    if (!parse_long( begin_coarse_chan_str, 0, INT_MAX, &rec_chan ))
+    {
+        fprintf( stderr, "error: parse_coarse_chan_string: cannot parse '%s' as a valid coarse channel\n",
+                begin_coarse_chan_str );
+        exit(EXIT_FAILURE);
+    }
+
+    for (uintptr_t coarse_chan_idx = 0; coarse_chan_idx < obs_metadata->num_metafits_coarse_chans; coarse_chan_idx++)
+        if (obs_metadata->metafits_coarse_chans[coarse_chan_idx].rec_chan_number == (uintptr_t)rec_chan)
             return coarse_chan_idx;
 
     // If we got this far, this receiver number doesn't exist in this observation
@@ -1684,8 +1866,7 @@ uintptr_t parse_coarse_chan_string( MetafitsMetadata *obs_metadata, char *begin_
 void vmSetNumNotFlaggedRFInputs( vcsbeam_context *vm )
 {
     vm->num_not_flagged = 0;
-    uintptr_t i;
-    for (i = 0; i < vm->obs_metadata->num_rf_inputs; i++)
+    for (uintptr_t i = 0; i < vm->obs_metadata->num_rf_inputs; i++)
         if (!(vm->obs_metadata->rf_inputs[i].flagged))
             vm->num_not_flagged++;
 }
@@ -1705,13 +1886,10 @@ void vmSetNumNotFlaggedRFInputs( vcsbeam_context *vm )
 Rfinput *find_matching_rf_input( MetafitsMetadata *metadata, Rfinput *rfinput )
 {
     // Find the input in METADATA that has the matching tile_id and polarisation
-    uintptr_t i;
-    char pol;
-    uint32_t tile_id;
-    for (i = 0; i < metadata->num_rf_inputs; i++)
+    for (uintptr_t i = 0; i < metadata->num_rf_inputs; i++)
     {
-        tile_id   = metadata->rf_inputs[i].tile_id;
-        pol       = *(metadata->rf_inputs[i].pol);
+        uint32_t tile_id = metadata->rf_inputs[i].tile_id;
+        char pol         = *(metadata->rf_inputs[i].pol);
 
         if (rfinput->tile_id == tile_id && *(rfinput->pol) == pol)
         {
@@ -1738,11 +1916,9 @@ Rfinput *find_matching_rf_input( MetafitsMetadata *metadata, Rfinput *rfinput )
 Antenna *find_matching_antenna( MetafitsMetadata *metadata, Rfinput *rfinput )
 {
     // Find the input in METADATA that has the matching tile_id and polarisation
-    uintptr_t a;
-    uint32_t tile_id;
-    for (a = 0; a < metadata->num_ants; a++)
+    for (uintptr_t a = 0; a < metadata->num_ants; a++)
     {
-        tile_id   = metadata->antennas[a].tile_id;
+        uint32_t tile_id = metadata->antennas[a].tile_id;
 
         if (rfinput->tile_id == tile_id)
         {
@@ -1757,13 +1933,14 @@ Antenna *find_matching_antenna( MetafitsMetadata *metadata, Rfinput *rfinput )
  * Gets the mwalib version.
  *
  * @param[out] version_str A buffer to hold the version string
+ * @param[in]  size        The size of `version_str`, in bytes
  *
- * This function assumes that `version_str` is already allocated, and is big
- * enough
+ * This function assumes that `version_str` is already allocated. The version
+ * is truncated if it does not fit.
  */
-void get_mwalib_version( char *version_str )
+void get_mwalib_version( char *version_str, size_t size )
 {
-    sprintf( version_str, "%u.%u.%u",
+    snprintf( version_str, size, "%u.%u.%u",
             mwalib_get_version_major(),
             mwalib_get_version_minor(),
             mwalib_get_version_patch()
@@ -1786,11 +1963,11 @@ void get_mwalib_version( char *version_str )
 void vmParsePointingFile( vcsbeam_context *vm, const char *filename )
 {
     // Print a log message
-    sprintf( vm->log_message, "Reading pointings file %s", filename );
+    snprintf( vm->log_message, sizeof(vm->log_message), "Reading pointings file %s", filename );
     logger_timed_message( vm->log, vm->log_message );
 
     // Open the file for reading
-    FILE *f = fopen( filename, "r" );
+    FILE *f = fopen( filename, "r" ); // flawfinder: ignore (path is user-specified)
     if (f == NULL)
     {
         fprintf( stderr, "error: cannot open pointings file %s\n", filename );
@@ -1801,7 +1978,7 @@ void vmParsePointingFile( vcsbeam_context *vm, const char *filename )
     // The RAs and Decs are expected to be whitespace-delimited
     int nwords = 0;
     char word[64];
-    while (fscanf( f, "%s", word ) != EOF)
+    while (fscanf( f, "%63s", word ) != EOF)
         nwords++;
 
     // Check that we have an even number of words (they should be in RA/Dec pairs)
@@ -1818,12 +1995,12 @@ void vmParsePointingFile( vcsbeam_context *vm, const char *filename )
 
     // Rewind to beginning of file, read the words in again, and parse them
     rewind( f );
-    char ra_str[64], dec_str[64];
-    unsigned int p;
-    for (p = 0; p < vm->npointing; p++)
+    for (unsigned int p = 0; p < vm->npointing; p++)
     {
+        char ra_str[64], dec_str[64];
+
         // Read in the next Ra/Dec pair
-        fscanf( f, "%s %s", ra_str, dec_str );
+        fscanf( f, "%63s %63s", ra_str, dec_str );
 
         // Parse them and make them decimal
         vm->ras_hours[p] = parse_ra( ra_str );
@@ -1862,7 +2039,7 @@ void vmReportPerformanceStats( vcsbeam_context *vm )
  */
 void vmPrintTitle( vcsbeam_context *vm, const char *title )
 {
-    sprintf( vm->log_message, "------- VCSBeam (%s): %s -------",
+    snprintf( vm->log_message, sizeof(vm->log_message), "------- VCSBeam (%s): %s -------",
             VCSBEAM_VERSION, title );
     logger_message( vm->log, vm->log_message );
 }

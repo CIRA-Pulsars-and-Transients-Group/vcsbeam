@@ -13,6 +13,9 @@
 
 #include "vcsbeam.h"
 
+// Upper bound on the stopwatch name length considered when aligning reports
+#define STOPWATCH_NAME_MAX_LENGTH 256
+
 
 /********************************************
  * Helper functions not listed in vcsbeam.h *
@@ -58,11 +61,10 @@ int get_stopwatch_idx( logger *log, const char *stopwatch_name )
  */
 int get_stopwatch_max_name_length( logger *log )
 {
-    int length, max_length = 0;
-    int idx;
-    for (idx = 0; idx < log->nstopwatches; idx++)
+    int max_length = 0;
+    for (int idx = 0; idx < log->nstopwatches; idx++)
     {
-        length = strlen( log->stopwatches[idx].name );
+        int length = (int)strnlen( log->stopwatches[idx].name, STOPWATCH_NAME_MAX_LENGTH );
         if (length > max_length)
             max_length = length;
     }
@@ -109,8 +111,11 @@ void write_stopwatch_stats_str( logger *log, logger_stopwatch *sw, int pad_size 
     if (pad_size == 0)
         pad_size = strlen( sw->name );
 
-    char report[56 + strlen(sw->name)];
-    sprintf( report, "Stopwatch %-*s: "
+    // The name is padded to (at least) pad_size characters
+    size_t name_len = strnlen( sw->name, STOPWATCH_NAME_MAX_LENGTH );
+    size_t field_len = ((size_t)pad_size > name_len ? (size_t)pad_size : name_len);
+    char report[56 + field_len];
+    snprintf( report, sizeof(report), "Stopwatch %-*s: "
             "Total = %.3lf s,  Mean = %.3lf +/- %.3lf",
             pad_size,
             sw->name,
@@ -219,14 +224,12 @@ void logger_add_stopwatch( logger *log, const char *stopwatch_name, const char *
     }
 
     // Set the stopwatch name...
-    log->stopwatches[log->nstopwatches].name = (char *)malloc( strlen(stopwatch_name) + 1 );
-    strcpy( log->stopwatches[log->nstopwatches].name, stopwatch_name );
+    log->stopwatches[log->nstopwatches].name = strdup( stopwatch_name );
 
     // ...and description
     if (description != NULL)
     {
-        log->stopwatches[log->nstopwatches].description = (char *)malloc( strlen(description) + 1 );
-        strcpy( log->stopwatches[log->nstopwatches].description, description );
+        log->stopwatches[log->nstopwatches].description = strdup( description );
     }
     else
         log->stopwatches[log->nstopwatches].description = NULL;

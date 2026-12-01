@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <getopt.h>
 #include <string.h>
+#include <limits.h>
 #include <assert.h>
 
 // Non-standard dependencies
@@ -27,7 +28,7 @@
 
 struct cmd_line_opts {
     char              *begin_str;     // Absolute or relative GPS time -- when to start beamforming
-    unsigned long int  nseconds;      // How many seconds to process
+    int                nseconds;      // How many seconds to process (-1 = as many as possible)
     char              *datadir;       // The path to where the recombined data live
     char              *metafits;      // Filename of the metafits file
     char              *coarse_chan_str;   // Absolute or relative coarse channel number
@@ -77,8 +78,6 @@ int main(int argc, char **argv)
     uintptr_t    Iscaled_size    = nchans * nsamples * sizeof(uint8_t);
     double       ra_hours        = vm->obs_metadata->ra_tile_pointing_deg / 15.0;
     double       dec_degs        = vm->obs_metadata->dec_tile_pointing_deg;
-    uintptr_t    timestep_idx;
-    uint64_t     gps_second;
 
     // Allocate memory
     logger_timed_message( vm->log, "Allocate host and device memory" );
@@ -112,12 +111,12 @@ int main(int argc, char **argv)
     logger_message( vm->log, "\n*****BEGIN BEAMFORMING*****" );
 
     uintptr_t ntimesteps = vm->num_gps_seconds_to_process;
-    for (timestep_idx = 0; timestep_idx < ntimesteps; timestep_idx++)
+    for (uintptr_t timestep_idx = 0; timestep_idx < ntimesteps; timestep_idx++)
     {
         // Get the next gps second 
-        gps_second = vm->gps_seconds_to_process[timestep_idx];
+        uint64_t gps_second = vm->gps_seconds_to_process[timestep_idx];
 
-        sprintf( vm->log_message, "---Processing GPS second %ld [%lu/%lu]---",
+        snprintf( vm->log_message, sizeof(vm->log_message), "---Processing GPS second %lu [%lu/%lu]---",
                 gps_second, timestep_idx+1, ntimesteps );
         logger_message( vm->log, vm->log_message );
 
@@ -238,7 +237,6 @@ void make_incoh_beam_parse_cmdline(
 
     if (argc > 1)
     {
-        int c;
         while (1)
         {
             static struct option long_options[] = {
@@ -255,7 +253,7 @@ void make_incoh_beam_parse_cmdline(
             };
 
             int option_index = 0;
-            c = getopt_long( argc, argv,
+            int c = getopt_long( argc, argv, // flawfinder: ignore (glibc getopt_long is safe)
                              "b:d:f:hm:o:S:T:VZ:",
                              long_options, &option_index);
             if (c == -1)
@@ -263,7 +261,7 @@ void make_incoh_beam_parse_cmdline(
 
             switch(c) {
                 case 'Z':
-                    opts->seconds_buffer_size = atoi(optarg);
+                    opts->seconds_buffer_size = (int)parse_long_option( "make_incoh_beam_parse_cmdline", c, optarg, 0, INT_MAX );
                     break;
                 case 'b':
                     opts->begin_str = strdup(optarg);
@@ -285,17 +283,21 @@ void make_incoh_beam_parse_cmdline(
                     opts->outfile = strdup(optarg);
                     break;
                 case 'S':
-                    opts->max_sec_per_file = atoi(optarg);
+                    opts->max_sec_per_file = (int)parse_long_option( "make_incoh_beam_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'T':
-                    opts->nseconds = atol(optarg);
-                    if (opts->nseconds <= 0)
+                {
+                    char *end = NULL;
+                    long val = strtol( optarg, &end, 10 );
+                    if (end == optarg || *end != '\0' || val < 1 || val > INT_MAX)
                     {
                         fprintf( stderr, "error: make_incoh_beam_parse_cmdline: "
-                                "-%c argument must be >= 1\n", c );
+                                "-%c argument must be an integer >= 1\n", c );
                         exit(EXIT_FAILURE);
                     }
+                    opts->nseconds = (int)val;
                     break;
+                }
                 case 'V':
                     printf( "MWA Beamformer %s\n", VCSBEAM_VERSION );
                     exit(EXIT_SUCCESS);

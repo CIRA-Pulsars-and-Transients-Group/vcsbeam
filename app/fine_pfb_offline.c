@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <getopt.h>
 #include <string.h>
+#include <limits.h>
 #include <assert.h>
 
 // Local includes
@@ -16,7 +17,7 @@
 
 struct fine_pfb_offline_opts {
     char              *begin_str;        // Absolute or relative GPS time -- when to start beamforming
-    unsigned long int  nseconds;         // How many seconds to process
+    int                nseconds;         // How many seconds to process (-1 = as many as possible)
     char              *datadir;          // The path to where the recombined data live
     char              *metafits;         // filename of the metafits file
     char              *coarse_chan_str;  // Absolute or relative coarse channel number
@@ -73,7 +74,6 @@ int main( int argc, char *argv[] )
     vmInitForwardPFB( vm, M, PFB_SMART | PFB_MALLOC_HOST_OUTPUT );
 
     // Let's try it out on one second of data
-    char filename[128];
     vm_error status;
     while ((status = vmReadNextSecond( vm )) == VM_SUCCESS)
     {
@@ -146,7 +146,6 @@ void fine_pfb_offline_parse_cmdline( int argc, char **argv, struct fine_pfb_offl
 
     if (argc > 1) {
 
-        int c;
         while (1) {
 
             static struct option long_options[] = {
@@ -163,7 +162,7 @@ void fine_pfb_offline_parse_cmdline( int argc, char **argv, struct fine_pfb_offl
             };
 
             int option_index = 0;
-            c = getopt_long( argc, argv,
+            int c = getopt_long( argc, argv, // flawfinder: ignore (glibc getopt_long is safe)
                              "A:b:d:f:hm:n:T:VZ:",
                              long_options, &option_index);
             if (c == -1)
@@ -172,44 +171,43 @@ void fine_pfb_offline_parse_cmdline( int argc, char **argv, struct fine_pfb_offl
             switch(c)
             {
                 case 'Z':
-                    opts->seconds_buffer_size = atoi(optarg);
+                    opts->seconds_buffer_size = (int)parse_long_option( "fine_pfb_offline_parse_cmdline", c, optarg, 0, INT_MAX );
                     break;
                 case 'A':
-                    opts->analysis_filter = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->analysis_filter, optarg );
+                    opts->analysis_filter = strdup( optarg );
                     break;
                 case 'b':
-                    opts->begin_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->begin_str, optarg );
+                    opts->begin_str = strdup( optarg );
                     break;
                 case 'd':
-                    opts->datadir = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->datadir, optarg );
+                    opts->datadir = strdup( optarg );
                     break;
                 case 'f':
-                    opts->coarse_chan_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->coarse_chan_str, optarg );
+                    opts->coarse_chan_str = strdup( optarg );
                     break;
                 case 'h':
                     usage();
                     exit(EXIT_SUCCESS);
                     break;
                 case 'm':
-                    opts->metafits = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->metafits, optarg );
+                    opts->metafits = strdup( optarg );
                     break;
                 case 'n':
-                    opts->nchunks = atoi(optarg);
+                    opts->nchunks = (int)parse_long_option( "fine_pfb_offline_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'T':
-                    opts->nseconds = atol(optarg);
-                    if (opts->nseconds <= 0)
+                {
+                    char *end = NULL;
+                    long val = strtol( optarg, &end, 10 );
+                    if (end == optarg || *end != '\0' || val < 1 || val > INT_MAX)
                     {
-                        fprintf( stderr, "error: make_tied_array_beam_parse_cmdline: "
-                                "-%c argument must be >= 1\n", c );
+                        fprintf( stderr, "error: fine_pfb_offline_parse_cmdline: "
+                                "-%c argument must be an integer >= 1\n", c );
                         exit(EXIT_FAILURE);
                     }
+                    opts->nseconds = (int)val;
                     break;
+                }
                 case 'V':
                     printf( "MWA Beamformer %s\n", VCSBEAM_VERSION);
                     exit(0);
@@ -235,25 +233,21 @@ void fine_pfb_offline_parse_cmdline( int argc, char **argv, struct fine_pfb_offl
 
     if (opts->datadir == NULL)
     {
-        opts->datadir = (char *)malloc( 2 );
-        strcpy( opts->datadir, "." );
+        opts->datadir = strdup( "." );
     }
 
     if (opts->begin_str == NULL)
     {
-        opts->begin_str = (char *)malloc( 3 );
-        strcpy( opts->begin_str, "+0" );
+        opts->begin_str = strdup( "+0" );
     }
 
     if (opts->coarse_chan_str == NULL)
     {
-        opts->coarse_chan_str = (char *)malloc( 3 );
-        strcpy( opts->coarse_chan_str, "+0" );
+        opts->coarse_chan_str = strdup( "+0" );
     }
 
     if (opts->analysis_filter == NULL)
     {
-        opts->analysis_filter = (char *)malloc( 8 );
-        strcpy( opts->analysis_filter, "FINEPFB" );
+        opts->analysis_filter = strdup( "FINEPFB" );
     }
 }

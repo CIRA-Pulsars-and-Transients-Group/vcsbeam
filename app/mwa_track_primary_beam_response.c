@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <getopt.h>
 #include <string.h>
+#include <limits.h>
 #include <assert.h>
 #include <time.h>
 
@@ -61,7 +62,6 @@ int main(int argc, char **argv)
     if (opts.start_time < 0)              opts.start_time = 0;
     if (opts.end_time < opts.start_time)  opts.end_time   = vm.obs_metadata->num_metafits_timesteps;
 
-    uint32_t freq_hz; // Used for loop iterator
     double BW_hz = (double)(vm.obs_metadata->obs_bandwidth_hz); // Total bandwidth
     double   bw_hz = BW_hz / opts.nchans; // Make floating point to allow fractional-Hz divisions
     double   flo_hz = vm.obs_metadata->centre_freq_hz - BW_hz/2.0;
@@ -69,11 +69,6 @@ int main(int argc, char **argv)
 
     // Get a "beam geometry" struct (and other variables) ready
     beam_geom bg, arrf_bg;
-    double mjd;
-    double az, za; // Shorthand for azimuth and zenith angle
-    double IQUV[4];
-    double array_factor;
-
     char coord1[8], coord2[8];
     if (opts.apply_pa_correction)
     {
@@ -134,27 +129,27 @@ int main(int argc, char **argv)
     for (i = 0; i < 8; i++)
         fprintf( opts.fout,
             "# %d FEE beam (%c%s) %s\n",
-            i+11, (i/4 ? 'P' : 'Q'), (i%4 < 2 ? coord1 : coord2), (i%2 ? "real" : "imag") );
+            (int)(i+11), (i/4 ? 'P' : 'Q'), (i%4 < 2 ? coord1 : coord2), (i%2 ? "real" : "imag") );
 
     fprintf( opts.fout, "#\n" );
 
     // Loop over the coarse channels
-    uintptr_t c, t;
-    for (c = 0; c < opts.nchans; c++)
+    for (uintptr_t c = 0; c < opts.nchans; c++)
     {
         // Get the frequency of this channel
-        freq_hz = (uint32_t)round(freq_hz_start + c*bw_hz);
+        uint32_t freq_hz = (uint32_t)round(freq_hz_start + c*bw_hz);
 
         // Loop over the gps seconds
-        for (t = opts.start_time; t < opts.end_time; t += opts.time_stride)
+        for (uintptr_t t = opts.start_time; t < opts.end_time; t += opts.time_stride)
         {
             // Calculate the beam geometry for the requested pointing
-            mjd = vm.obs_metadata->sched_start_mjd + (double)t/86400.0;
+            double mjd = vm.obs_metadata->sched_start_mjd + (double)t/86400.0;
             calc_beam_geom( ra_hours, dec_degs, mjd, &bg );
-            az = bg.az;
-            za = PAL__DPIBY2 - bg.el;
+            double az = bg.az;
+            double za = PAL__DPIBY2 - bg.el;
 
-            array_factor = 1.0;
+            double IQUV[4];
+            double array_factor = 1.0;
             if (opts.do_array_factor)
             {
                 calc_beam_geom( arrf_ra_hours, arrf_dec_degs, mjd, &arrf_bg );
@@ -243,7 +238,6 @@ void mwa_track_primary_beam_response_parse_cmdline(
 
     if (argc > 1)
     {
-        int c;
         while (1)
         {
             static struct option long_options[] = {
@@ -263,7 +257,7 @@ void mwa_track_primary_beam_response_parse_cmdline(
             };
 
             int option_index = 0;
-            c = getopt_long( argc, argv, "c:d:D:ehm:o:Pr:R:S:t:T:", long_options, &option_index);
+            int c = getopt_long( argc, argv, "c:d:D:ehm:o:Pr:R:S:t:T:", long_options, &option_index); // flawfinder: ignore (glibc getopt_long is safe)
 
             if (c == -1)
                 break;
@@ -271,15 +265,13 @@ void mwa_track_primary_beam_response_parse_cmdline(
             switch( c )
             {
                 case 'c':
-                    opts->nchans = atoi(optarg);
+                    opts->nchans = (int)parse_long_option( "mwa_track_primary_beam_response_parse_cmdline", c, optarg, 0, INT_MAX );
                     break;
                 case 'd':
-                    opts->dec_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->dec_str, optarg );
+                    opts->dec_str = strdup( optarg );
                     break;
                 case 'D':
-                    opts->arrf_dec_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->arrf_dec_str, optarg );
+                    opts->arrf_dec_str = strdup( optarg );
                     break;
                 case 'e':
                     opts->empty_lines = true;
@@ -289,11 +281,10 @@ void mwa_track_primary_beam_response_parse_cmdline(
                     exit(EXIT_SUCCESS);
                     break;
                 case 'm':
-                    opts->metafits = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->metafits, optarg );
+                    opts->metafits = strdup( optarg );
                     break;
                 case 'o':
-                    opts->fout = fopen( optarg, "w" );
+                    opts->fout = fopen( optarg, "w" ); // flawfinder: ignore (path is user-specified)
                     if (opts->fout == NULL)
                     {
                         fprintf( stderr, "error: could not open file '%s' for writing\n", optarg );
@@ -304,21 +295,19 @@ void mwa_track_primary_beam_response_parse_cmdline(
                     opts->apply_pa_correction = true;
                     break;
                 case 'r':
-                    opts->ra_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->ra_str, optarg );
+                    opts->ra_str = strdup( optarg );
                     break;
                 case 'R':
-                    opts->arrf_ra_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->arrf_ra_str, optarg );
+                    opts->arrf_ra_str = strdup( optarg );
                     break;
                 case 'S':
-                    opts->start_time = atoi(optarg);
+                    opts->start_time = (int)parse_long_option( "mwa_track_primary_beam_response_parse_cmdline", c, optarg, INT_MIN, INT_MAX );
                     break;
                 case 't':
-                    opts->time_stride = atoi(optarg);
+                    opts->time_stride = (int)parse_long_option( "mwa_track_primary_beam_response_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'T':
-                    opts->end_time = atoi(optarg);
+                    opts->end_time = (int)parse_long_option( "mwa_track_primary_beam_response_parse_cmdline", c, optarg, INT_MIN, INT_MAX );
                     break;
                 default:
                     fprintf( stderr, "error: unrecognised option '%s'\n", optarg );

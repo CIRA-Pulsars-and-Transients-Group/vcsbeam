@@ -73,10 +73,10 @@ void vmLoadFilter( vcsbeam_context *vm, char *filtername, filter_type type, int 
 
     // Generate the file path from the given filtername
     char path[1024];
-    sprintf( path, "%s/%s.dat", RUNTIME_DIR, filtername );
+    snprintf( path, sizeof(path), "%s/%s.dat", RUNTIME_DIR, filtername );
 
     // Open the file for reading
-    FILE *f = fopen( path, "r" );
+    FILE *f = fopen( path, "r" ); // flawfinder: ignore (path is user-specified)
     if (f == NULL)
     {
         fprintf( stderr, "error: vmLoadFilter: "
@@ -189,6 +189,4 @@ void free_pfb_filter( pfb_filter *filter )
 {
     free( filter->coeffs );
     free( filter );
-
-    filter = NULL;
 }

@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <time.h>
 #include <math.h>
+#include <ctype.h>
 // #include <cuComplex.h>
 // #include <cuda_runtime.h>
 
@@ -288,20 +289,21 @@ void calc_beam_geom(
 /**
  * Converts a decimal RA to the format "HH:MM:SS.S".
  *
- * @param[out] out   A buffer for the output string
- * @param[in]  in    The decimal RA
- * @param      sflag Whether to include a leading '+'
+ * @param[out] out     A buffer for the output string
+ * @param[in]  outsize The size of `out`, in bytes
+ * @param[in]  in      The decimal RA
+ * @param      sflag   Whether to include a leading '+'
  *
- * The `out` buffer must already be allocated.
+ * The `out` buffer must already be allocated. The output is truncated if it
+ * does not fit.
  *
  * @todo Figure out whether dec2hms() is *actually* just for RAs, or whether
  *       it is more general than that (and, if so, change the name to reflect
  *       this).
  */
-void dec2hms( char *out, double in, int sflag )
+void dec2hms( char *out, size_t outsize, double in, int sflag )
 {
     int sign  = 1;
-    char *ptr = out;
     int h, m;
     double s;
 
@@ -326,19 +328,15 @@ void dec2hms( char *out, double in, int sflag )
         m += 1;
         s = 00.00;
     }
+    const char *sign_str = "";
     if (sign==1 && sflag)
-    {
-        *ptr='+';
-        ptr++;
-    }
+        sign_str = "+";
     else if (sign==-1)
-    {
-        *ptr='-';
-        ptr++;
-    }
+        sign_str = "-";
+
     // Limiting the output's pointings' smallest significant figure to
     // 0.01 arc seconds
-    sprintf( ptr, "%2.2d:%2.2d:%05.2f", h, m, s );
+    snprintf( out, outsize, "%s%2.2d:%2.2d:%05.2f", sign_str, h, m, s );
 }
 
 
@@ -401,16 +399,13 @@ double parse_dec( char* dec_ddmmss )
 
     int id=0, im=0, J=0, sign=0;
     double fs=0., dec_rad=0.;
-    char id_str[16];
 
-    sscanf(dec_ddmmss, "%s:%d:%lf", id_str, &im, &fs);
+    // The sign is that of the first non-whitespace character
+    const char *first = dec_ddmmss;
+    while (isspace( (unsigned char)*first ))
+        first++;
+    sign = (*first == '-') ? -1 : 1;
 
-    if (id_str[0] == '-') {
-        sign = -1;
-    }
-    else {
-        sign = 1;
-    }
     sscanf(dec_ddmmss, "%d:%d:%lf", &id, &im, &fs);
     id = id*sign;
     palDaf2r(id, im, fs, &dec_rad, &J);

@@ -75,11 +75,11 @@ void populate_spliced_psrfits_header(
     pf->rows_per_file = max_sec_per_file; // I assume this is a max subint issue
 
     // Now set values for our hdrinfo structure
-    strcpy( pf->hdr.project_id, vm->obs_metadata->project_id );
-    strcpy( pf->hdr.obs_mode,  "SEARCH"    );
-    strcpy( pf->hdr.observer,  "MWA User"  );
-    strcpy( pf->hdr.telescope, "MWA"       );
-    strcpy( pf->hdr.frontend,  "MWA-RECVR" );
+    snprintf( pf->hdr.project_id, sizeof(pf->hdr.project_id), "%s", vm->obs_metadata->project_id );
+    snprintf( pf->hdr.obs_mode, sizeof(pf->hdr.obs_mode), "%s", "SEARCH" );
+    snprintf( pf->hdr.observer, sizeof(pf->hdr.observer), "%s", "MWA User" );
+    snprintf( pf->hdr.telescope, sizeof(pf->hdr.telescope), "%s", "MWA" );
+    snprintf( pf->hdr.frontend, sizeof(pf->hdr.frontend), "%s", "MWA-RECVR" );
     snprintf( pf->hdr.source, 24, "%u", vm->obs_metadata->obs_id );
     snprintf( pf->hdr.backend, 24, "%s", VCSBEAM_VERSION );
     /* TODO: We should change the backend to one of the following,
@@ -94,11 +94,11 @@ void populate_spliced_psrfits_header(
      */
 
     // Now let us finally get the time right
-    strcpy(pf->hdr.date_obs,   time_utc);
-    strcpy(pf->hdr.poln_type,  "LIN");
-    strcpy(pf->hdr.track_mode, "TRACK");
-    strcpy(pf->hdr.cal_mode,   "OFF");
-    strcpy(pf->hdr.feed_mode,  "FA");
+    snprintf( pf->hdr.date_obs, sizeof(pf->hdr.date_obs), "%s", time_utc );
+    snprintf( pf->hdr.poln_type, sizeof(pf->hdr.poln_type), "%s", "LIN" );
+    snprintf( pf->hdr.track_mode, sizeof(pf->hdr.track_mode), "%s", "TRACK" );
+    snprintf( pf->hdr.cal_mode, sizeof(pf->hdr.cal_mode), "%s", "OFF" );
+    snprintf( pf->hdr.feed_mode, sizeof(pf->hdr.feed_mode), "%s", "FA" );
 
     // Set subint length, sampling and frequency references
     pf->hdr.scanlen = 1.0; // in sec
@@ -159,7 +159,6 @@ void populate_spliced_psrfits_header(
     pf->sub.dat_weights = (float *)malloc(sizeof(float) * pf->hdr.nchan);
 
     int i; // idx into dat_freqs
-    int iF, iC; // mwalib (i)dxs for (F)ine and (C)oarse channels
     uint32_t start_hz = vm->obs_metadata->metafits_coarse_chans[first_coarse_chan_idx].chan_start_hz;
 
     for (i = 0 ; i < pf->hdr.nchan; i++)
@@ -172,8 +171,8 @@ void populate_spliced_psrfits_header(
          * coarse channel" number, we are only ever concerned with the fine channel additions
          * in this loop.
          */
-        iC = i / vm->nfine_chan;
-        iF = (iC * vm->nfine_chan) + (i % vm->nfine_chan);
+        int iC = i / vm->nfine_chan; // mwalib (i)dx for the (C)oarse channel
+        int iF = (iC * vm->nfine_chan) + (i % vm->nfine_chan);
         pf->sub.dat_freqs[i] = (start_hz + iF*fine_chan_width) * 1e-6;
         pf->sub.dat_weights[i] = 1.0;
     }
@@ -200,8 +199,8 @@ void populate_spliced_psrfits_header(
             pf->hdr.dec2000 = vm->obs_metadata->dec_tile_pointing_deg;
         }
 
-        dec2hms( pf->hdr.ra_str,  pf->hdr.ra2000/15.0, 0 );
-        dec2hms( pf->hdr.dec_str, pf->hdr.dec2000,     1 );
+        dec2hms( pf->hdr.ra_str, sizeof(pf->hdr.ra_str), pf->hdr.ra2000/15.0, 0 );
+        dec2hms( pf->hdr.dec_str, sizeof(pf->hdr.dec_str), pf->hdr.dec2000,     1 );
 
         pf->hdr.azimuth    = beam_geom_vals->az*R2D;
         pf->hdr.zenith_ang = 90.0 - (beam_geom_vals->el*R2D);
@@ -225,25 +224,25 @@ void populate_spliced_psrfits_header(
 
         // Construct the output filename
         if (basename != NULL)
-            strcpy( pf->basefilename, basename );
+            snprintf( pf->basefilename, sizeof(pf->basefilename), "%s", basename );
         else
         {
             char chan_str[16];
             if (first_coarse_chan_idx == last_coarse_chan_idx)
             {
-                sprintf( chan_str, "%03ld",
+                snprintf( chan_str, sizeof(chan_str), "%03ld",
                         vm->obs_metadata->metafits_coarse_chans[first_coarse_chan_idx].rec_chan_number );
             }
             else
             {
-                sprintf( chan_str, "%03ld-%03ld",
+                snprintf( chan_str, sizeof(chan_str), "%03ld-%03ld",
                         vm->obs_metadata->metafits_coarse_chans[first_coarse_chan_idx].rec_chan_number,
                         vm->obs_metadata->metafits_coarse_chans[last_coarse_chan_idx].rec_chan_number );
             }
 
             if (is_coherent)
             {
-                sprintf( pf->basefilename, "%s_%s_%s_%s_ch%s",
+                snprintf( pf->basefilename, sizeof(pf->basefilename), "%s_%s_%s_%s_ch%s",
                         pf->hdr.project_id,
                         pf->hdr.source,
                         pf->hdr.ra_str, pf->hdr.dec_str,
@@ -251,7 +250,7 @@ void populate_spliced_psrfits_header(
             }
             else
             {
-                sprintf( pf->basefilename, "%s_%s_ch%s_incoh",
+                snprintf( pf->basefilename, sizeof(pf->basefilename), "%s_%s_ch%s_incoh",
                         pf->hdr.project_id,
                         pf->hdr.source,
                         chan_str );
@@ -309,11 +308,11 @@ void populate_psrfits_header(
     int coarse_chan_idx = vm->vcs_metadata->provided_coarse_chan_indices[0];
 
     // Now set values for our hdrinfo structure
-    strcpy( pf->hdr.project_id, vm->obs_metadata->project_id );
-    strcpy( pf->hdr.obs_mode,  "SEARCH"    );
-    strcpy( pf->hdr.observer,  "MWA User"  );
-    strcpy( pf->hdr.telescope, "MWA"       );
-    strcpy( pf->hdr.frontend,  "MWA-RECVR" );
+    snprintf( pf->hdr.project_id, sizeof(pf->hdr.project_id), "%s", vm->obs_metadata->project_id );
+    snprintf( pf->hdr.obs_mode, sizeof(pf->hdr.obs_mode), "%s", "SEARCH" );
+    snprintf( pf->hdr.observer, sizeof(pf->hdr.observer), "%s", "MWA User" );
+    snprintf( pf->hdr.telescope, sizeof(pf->hdr.telescope), "%s", "MWA" );
+    snprintf( pf->hdr.frontend, sizeof(pf->hdr.frontend), "%s", "MWA-RECVR" );
 
     snprintf( pf->hdr.source, 24, "%u", vm->obs_metadata->obs_id );
     snprintf( pf->hdr.backend, 24, "%s", VCSBEAM_VERSION );
@@ -331,11 +330,11 @@ void populate_psrfits_header(
     pf->hdr.scanlen = 1.0; // in sec
 
     // Now let us finally get the time right
-    strcpy(pf->hdr.date_obs,   time_utc);
-    strcpy(pf->hdr.poln_type,  "LIN");
-    strcpy(pf->hdr.track_mode, "TRACK");
-    strcpy(pf->hdr.cal_mode,   "OFF");
-    strcpy(pf->hdr.feed_mode,  "FA");
+    snprintf( pf->hdr.date_obs, sizeof(pf->hdr.date_obs), "%s", time_utc );
+    snprintf( pf->hdr.poln_type, sizeof(pf->hdr.poln_type), "%s", "LIN" );
+    snprintf( pf->hdr.track_mode, sizeof(pf->hdr.track_mode), "%s", "TRACK" );
+    snprintf( pf->hdr.cal_mode, sizeof(pf->hdr.cal_mode), "%s", "OFF" );
+    snprintf( pf->hdr.feed_mode, sizeof(pf->hdr.feed_mode), "%s", "FA" );
 
     pf->hdr.dt   = 1.0/sample_rate*ds; // (sec)
     pf->hdr.fctr = vm->obs_metadata->metafits_coarse_chans[coarse_chan_idx].chan_centre_hz / 1e6; // (MHz)
@@ -427,8 +426,8 @@ void populate_psrfits_header(
             pf->hdr.dec2000 = vm->obs_metadata->dec_tile_pointing_deg;
         }
 
-        dec2hms( pf->hdr.ra_str,  pf->hdr.ra2000/15.0, 0 );
-        dec2hms( pf->hdr.dec_str, pf->hdr.dec2000,     1 );
+        dec2hms( pf->hdr.ra_str, sizeof(pf->hdr.ra_str), pf->hdr.ra2000/15.0, 0 );
+        dec2hms( pf->hdr.dec_str, sizeof(pf->hdr.dec_str), pf->hdr.dec2000,     1 );
 
         pf->hdr.azimuth    = beam_geom_vals->az*R2D;
         pf->hdr.zenith_ang = 90.0 - (beam_geom_vals->el*R2D);
@@ -452,7 +451,7 @@ void populate_psrfits_header(
 
         if (is_coherent)
         {
-            sprintf( pf->basefilename, "%s_%s_%s_%s_ch%03ld",
+            snprintf( pf->basefilename, sizeof(pf->basefilename), "%s_%s_%s_%s_ch%03ld",
                     pf->hdr.project_id,
                     pf->hdr.source,
                     pf->hdr.ra_str, pf->hdr.dec_str,
@@ -461,9 +460,9 @@ void populate_psrfits_header(
         else
         {
             if (incoh_basename != NULL)
-                strcpy( pf->basefilename, incoh_basename );
+                snprintf( pf->basefilename, sizeof(pf->basefilename), "%s", incoh_basename );
             else
-                sprintf( pf->basefilename, "%s_%s_incoh_ch%03ld",
+                snprintf( pf->basefilename, sizeof(pf->basefilename), "%s_%s_incoh_ch%03ld",
                         pf->hdr.project_id,
                         pf->hdr.source,
                         vm->obs_metadata->metafits_coarse_chans[coarse_chan_idx].rec_chan_number );

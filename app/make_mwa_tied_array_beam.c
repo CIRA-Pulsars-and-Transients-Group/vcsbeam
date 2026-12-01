@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <getopt.h>
 #include <string.h>
+#include <limits.h>
 #include <assert.h>
 #include <unistd.h>
 
@@ -24,7 +25,7 @@
 
 struct make_tied_array_beam_opts {
     char              *begin_str;        // Absolute or relative GPS time -- when to start beamforming
-    unsigned long int  nseconds;         // How many seconds to process
+    int                nseconds;         // How many seconds to process (-1 = as many as possible)
     char              *pointings_file;   // Name of file containing pointings (e.g. "hh:mm:ss dd:mm:ss")
     char              *datadir;          // The path to where the recombined data live
     char              *metafits;         // filename of the metafits file
@@ -42,14 +43,15 @@ struct make_tied_array_beam_opts {
     // Calibration options
     char              *cal_metafits;     // Filename of the metafits file
     char              *caldir;           // Location of calibration data
-    int                cal_type;         // Either RTS or OFFRINGA
+    int                ncal_files;       // Number of hyperdrive solution files
+    char             **cal_files;        // The hyperdrive solution files (-C file plus any trailing arguments)
+    int                cal_type;         // Either HYPERDRIVE or OFFRINGA
     char              *ref_ant;          // Reference antenna for calibration phases
     double             phase_offset;     // Rotate the phase of Y by m*freq + c, where
     double             phase_slope;      //   m = phase_slope (rad/Hz)
                                          //   c = phase_offset (rad)
     bool               custom_pq_correction; // Set to true if phase_offset and phase_slope are to be applied
     bool               keep_cross_terms; // Include PQ and QP of calibration Jones matrices
-    bool               use_bandpass;     // Use the Bandpass solutions
     bool               picket_fence;     // Assuming input data is picket fenced. Will process calibration data
                                          // accordingly
 
@@ -81,8 +83,6 @@ int main(int argc, char **argv)
     // Parse command line arguments
     struct make_tied_array_beam_opts opts;
     make_tied_array_beam_parse_cmdline( argc, argv, &opts );
-
-    int i; // Generic counter
 
     // Create an mwalib metafits context and associated metadata
     bool use_mpi = true;
@@ -126,7 +126,7 @@ int main(int argc, char **argv)
     // Now fine sample rate should be nsamples per second
     if (vm->fine_sample_rate % vm->ds_factor != 0)
     {
-        sprintf( vm->log_message, "Invalid downsampling factor %u for "
+        snprintf( vm->log_message, sizeof(vm->log_message), "Invalid downsampling factor %u for "
                 "fine sample rate of %u! Setting downsampling rate to 1",
                 vm->ds_factor, vm->fine_sample_rate);
         logger_timed_message( vm->log, vm->log_message );
@@ -141,9 +141,9 @@ int main(int argc, char **argv)
     vm->cal.keep_cross_terms     = opts.keep_cross_terms;
 
     char mwalib_version[32];
-    get_mwalib_version( mwalib_version );
+    get_mwalib_version( mwalib_version, sizeof(mwalib_version) );
 
-    sprintf( vm->log_message, "Creating metafits and voltage contexts via MWALIB (v%s)",
+    snprintf( vm->log_message, sizeof(vm->log_message), "Creating metafits and voltage contexts via MWALIB (v%s)",
             mwalib_version );
     logger_timed_message( vm->log, vm->log_message );
 
@@ -237,7 +237,9 @@ int main(int argc, char **argv)
      * GET CALIBRATION SOLUTION *
      ****************************/
 
-    vmBindCalibrationData( vm, 1, opts.caldir, opts.cal_type, opts.use_bandpass, opts.picket_fence, opts.custom_flags );
+    vmBindCalibrationData( vm, 1, opts.caldir, opts.cal_type, opts.picket_fence, opts.custom_flags );
+    if (opts.cal_type == CAL_HYPERDRIVE)
+        vmBindCalibrationFiles( vm, opts.ncal_files, opts.cal_files );
     vmReadCalibration( vm );
 
     // Apply any calibration corrections
@@ -261,11 +263,11 @@ int main(int argc, char **argv)
     logger_message( vm->log, "\n*****BEGIN BEAMFORMING*****" );
 
     uintptr_t ntimesteps = vm->num_gps_seconds_to_process;
-    uintptr_t timestep_idx;
-    vm_error err;
 
-    for (timestep_idx = 0; timestep_idx < ntimesteps; timestep_idx++)
+    for (uintptr_t timestep_idx = 0; timestep_idx < ntimesteps; timestep_idx++)
     {
+        vm_error err;
+
         // Read in data from next file
         err = vmReadNextSecond( vm );
         vmCheckError( err );
@@ -352,10 +354,6 @@ int main(int argc, char **argv)
     if (vm->do_inverse_pfb)
     {
         free( data_buffer_fine );
-    }
-
-    if (vm->do_inverse_pfb)
-    {
         gpuHostFree( data_buffer_vdif  );
     }
 
@@ -407,7 +405,8 @@ void usage()
 
     printf( "\nREQUIRED OPTIONS\n\n"
             "\t-c, --cal-metafits=FILE    FILE is the metafits file pertaining to the calibration solution\n"
-            "\t-C, --cal-location=PATH    PATH is the directory (RTS) or the file (OFFRINGA) containing the calibration solution\n"
+            "\t-C, --cal-location=PATH    PATH is the hyperdrive FITS file (or the Offringa file, with -O) containing the calibration\n"
+            "\t                           solution. For hyperdrive, several files (one per subband) may be given, e.g. -C solutions_*.fits\n"
             "\t-m, --metafits=FILE        FILE is the metafits file for the target observation\n"
             "\t-P, --pointings=FILE       FILE containing RA and Decs of multiple pointings\n"
             "\t                           in the format hh:mm:ss.s dd:mm:ss.s ...\n"
@@ -449,18 +448,14 @@ void usage()
           );
 
     printf( "\nCALIBRATION OPTIONS\n\n"
-            "\t-B, --bandpass             Use the Bandpass (fine channel) as well as the DIJones (coarse channel) solutions\n"
-            "\t                           (only relevant for RTS) [default: off]\n"
             "\t-F, --flagged-tiles=FILE   FILE is a text file including the TileNames of extra tiles to be flagged.\n"
             "\t                           By default, tiles flagged in both the calibration and the observation metafits file\n"
-            "\t                           are flagged in the beamformer. The utility 'rts_flag_ant_to_tilenames.py' can be used\n"
-            "\t                           to convert the antenna numbers listed in the RTS 'flagged_tiles.txt' file into human-\n"
-            "\t                           readable tile names.\n"
+            "\t                           are flagged in the beamformer.\n"
             "\t-k, --picket-fence         Input data is picket fenced data. Will assume the calibration solution contains the\n"
             "\t                           same set of channels as the input data.\n"
-            "\t-O, --offringa             The calibration solution is in the Offringa format instead of\n"
-            "\t                           the default RTS format. In this case, the argument to -C should\n" 
-            "\t                           be the full path to the binary solution file.\n"
+            "\t-O, --offringa             The calibration solution is in the Offringa binary format instead of\n"
+            "\t                           the default native mwa_hyperdrive FITS format. In this case, the\n"
+            "\t                           argument to -C should be the full path to the binary solution file.\n"
             "\t-R, --ref-ant=TILENAME     Override the reference tile given in pq_phase_correction.txt for rotating the phases\n"
             "\t                           of the PP and QQ elements of the calibration solution. To turn off phase rotation\n"
             "\t                           altogether, set TILENAME=NONE.\n"
@@ -470,12 +465,12 @@ void usage()
             "\t                                exp(PH*F + OFFS)\n"
             "\t                           Setting PH = OFFS = 0 is equivalent to not performing any phase correction\n"
             "\t-X, --cross-terms          Retain the PQ and QP terms of the calibration solution [default: off]\n"
-            "\t-Z, --seconds-buffer=N    Preload N seconds into memory to improve I/O performance.\n"
           );
 
     printf( "\nMEMORY OPTIONS\n\n"
             "\t-n, --nchunks=VAL          Split each second's worth of data into VAL processing chunks\n"
             "\t                           [default: 1]\n"
+            "\t-Z, --seconds-buffer=N     Preload N seconds into memory to improve I/O performance.\n"
           );
 
     printf( "\nOTHER OPTIONS\n\n"
@@ -508,25 +503,24 @@ void make_tied_array_beam_parse_cmdline(
     opts->smart                = false;
 
     opts->cal_metafits         = NULL;  // filename of the metafits file for the calibration observation
+    opts->ncal_files           = 0;
+    opts->cal_files            = NULL;
     opts->caldir               = NULL;  // The path to where the calibration solutions live
-    opts->cal_type             = CAL_RTS;
+    opts->cal_type             = CAL_HYPERDRIVE;
     opts->picket_fence         = false;
     opts->ref_ant              = NULL;
     opts->keep_cross_terms     = false;
     opts->phase_offset         = 0.0;
     opts->phase_slope          = 0.0;
     opts->custom_pq_correction = false;
-    opts->use_bandpass         = false; // use the Bandpass calibration solutions
     opts->seconds_buffer_size  = 0; // Number of seconds to be preloaded and stored in memory. Default: 0, no buffering.
 
     if (argc > 1) {
 
-        int c;
         while (1) {
 
             static struct option long_options[] = {
                 {"begin",           required_argument, 0, 'b'},
-                {"bandpass",        no_argument,       0, 'B'},
                 {"out-fine",        no_argument,       0, 'p'},
                 {"out-coarse",      no_argument,       0, 'v'},
                 {"out-nstokes",     no_argument,       0, 'N'},
@@ -555,8 +549,9 @@ void make_tied_array_beam_parse_cmdline(
             };
 
             int option_index = 0;
-            c = getopt_long( argc, argv,
-                             "A:b:Bc:C:d:D:e:f:F:hkm:n:N:OpP:R:sS:t:T:U:vVXZ:",
+            int c;
+            c = getopt_long( argc, argv, // flawfinder: ignore (glibc getopt_long is safe)
+                             "A:b:c:C:d:D:e:f:F:hkm:n:N:OpP:R:sS:t:T:U:vVXZ:",
                              long_options, &option_index);
             if (c == -1)
                 break;
@@ -564,44 +559,28 @@ void make_tied_array_beam_parse_cmdline(
             switch(c)
             {
                 case 'A':
-                    opts->analysis_filter = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->analysis_filter, optarg );
+                    opts->analysis_filter = strdup( optarg );
                     break;
                 case 'b':
-                    opts->begin_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->begin_str, optarg );
-                    break;
-                case 'B':
-                    opts->use_bandpass = true;
+                    opts->begin_str = strdup( optarg );
                     break;
                 case 'c':
-                    opts->cal_metafits = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->cal_metafits, optarg );
+                    opts->cal_metafits = strdup( optarg );
                     break;
                 case 'C':
-                    opts->caldir = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->caldir, optarg );
+                    opts->caldir = strdup( optarg );
                     break;
                 case 'd':
-                    opts->datadir = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->datadir, optarg );
+                    opts->datadir = strdup( optarg );
                     break;
                 case 'D':
-                    opts->ds_factor = atoi(optarg);
-                    if (opts->ds_factor <= 0)
-                    {
-                        fprintf( stderr, "error: make_tied_array_beam_parse_cmdline: "
-                                "-%c argument must be larger than 0\n", c );
-                        exit(EXIT_FAILURE);
-                    }
+                    opts->ds_factor = (int)parse_long_option( "make_tied_array_beam_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'f':
-                    opts->coarse_chan_str = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->coarse_chan_str, optarg );
+                    opts->coarse_chan_str = strdup( optarg );
                     break;
                 case 'F':
-                    opts->custom_flags = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->custom_flags, optarg );
+                    opts->custom_flags = strdup( optarg );
                     break;
                 case 'h':
                     usage();
@@ -614,10 +593,10 @@ void make_tied_array_beam_parse_cmdline(
                     opts->metafits = strdup(optarg);
                     break;
                 case 'n':
-                    opts->nchunks = atoi(optarg);
+                    opts->nchunks = (int)parse_long_option( "make_tied_array_beam_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'N':
-                    opts->out_nstokes = atoi(optarg);
+                    opts->out_nstokes = (int)parse_long_option( "make_tied_array_beam_parse_cmdline", c, optarg, 1, 4 );
                     if ((opts->out_nstokes != 1) && (opts->out_nstokes != 4))
                     {
                         fprintf( stderr, "error: make_tied_array_beam_parse_cmdline: "
@@ -626,7 +605,7 @@ void make_tied_array_beam_parse_cmdline(
                     }
                     break;
                 case 'Z':
-                    opts->seconds_buffer_size = atoi(optarg);
+                    opts->seconds_buffer_size = (int)parse_long_option( "make_tied_array_beam_parse_cmdline", c, optarg, 0, INT_MAX );
                     break;
                 case 'O':
                     opts->cal_type = CAL_OFFRINGA;
@@ -635,32 +614,33 @@ void make_tied_array_beam_parse_cmdline(
                     opts->out_fine = true;
                     break;
                 case 'P':
-                    opts->pointings_file = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->pointings_file, optarg );
+                    opts->pointings_file = strdup( optarg );
                     break;
                 case 'R':
-                    opts->ref_ant = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->ref_ant, optarg );
+                    opts->ref_ant = strdup( optarg );
                     break;
                 case 's':
                     opts->smart = true;
                     break;
                 case 'S':
-                    opts->synth_filter = (char *)malloc( strlen(optarg) + 1 );
-                    strcpy( opts->synth_filter, optarg );
+                    opts->synth_filter = strdup( optarg );
                     break;
                 case 't':
-                    opts->max_sec_per_file = atoi(optarg);
+                    opts->max_sec_per_file = (int)parse_long_option( "make_tied_array_beam_parse_cmdline", c, optarg, 1, INT_MAX );
                     break;
                 case 'T':
-                    opts->nseconds = atol(optarg);
-                    if (opts->nseconds <= 0)
+                {
+                    char *end = NULL;
+                    long val = strtol( optarg, &end, 10 );
+                    if (end == optarg || *end != '\0' || val < 1 || val > INT_MAX)
                     {
                         fprintf( stderr, "error: make_tied_array_beam_parse_cmdline: "
-                                "-%c argument must be >= 1\n", c );
+                                "-%c argument must be an integer >= 1\n", c );
                         exit(EXIT_FAILURE);
                     }
+                    opts->nseconds = (int)val;
                     break;
+                }
                 case 'U':
                     if (sscanf( optarg, "%lf,%lf", &(opts->phase_slope), &(opts->phase_offset) ) != 2)
                     {
@@ -695,6 +675,17 @@ void make_tied_array_beam_parse_cmdline(
     }
 
 
+    // For hyperdrive solutions, any remaining arguments are further solution
+    // files (e.g. the expansion of "-C solutions_*.fits")
+    if (opts->cal_type == CAL_HYPERDRIVE && opts->caldir != NULL)
+    {
+        opts->ncal_files = 1 + (argc - optind);
+        opts->cal_files = (char **)malloc( opts->ncal_files * sizeof(char *) );
+        opts->cal_files[0] = opts->caldir;
+        for (int i = optind; i < argc; i++)
+            opts->cal_files[1 + i - optind] = argv[i];
+    }
+
     // Check that all the required options were supplied
     assert( opts->pointings_file  != NULL );
     assert( opts->caldir          != NULL );
@@ -704,32 +695,27 @@ void make_tied_array_beam_parse_cmdline(
 
     if (opts->datadir == NULL)
     {
-        opts->datadir = (char *)malloc( 2 );
-        strcpy( opts->datadir, "." );
+        opts->datadir = strdup( "." );
     }
 
     if (opts->begin_str == NULL)
     {
-        opts->begin_str = (char *)malloc( 3 );
-        strcpy( opts->begin_str, "+0" );
+        opts->begin_str = strdup( "+0" );
     }
 
     if (opts->coarse_chan_str == NULL)
     {
-        opts->coarse_chan_str = (char *)malloc( 3 );
-        strcpy( opts->coarse_chan_str, "+0" );
+        opts->coarse_chan_str = strdup( "+0" );
     }
 
     if (opts->analysis_filter == NULL)
     {
-        opts->analysis_filter = (char *)malloc( 8 );
-        strcpy( opts->analysis_filter, "FINEPFB" );
+        opts->analysis_filter = strdup( "FINEPFB" );
     }
 
     if (opts->synth_filter == NULL)
     {
-        opts->synth_filter = (char *)malloc( 6 );
-        strcpy( opts->synth_filter, "LSQ12" );
+        opts->synth_filter = strdup( "LSQ12" );
     }
 
 }
@@ -739,8 +725,7 @@ void make_tied_array_beam_parse_cmdline(
 void write_step( vcsbeam_context *vm, mpi_psrfits *mpfs,
         struct vdifinfo *vf, vdif_header *vhdr, float *data_buffer_vdif )
 {
-    int p;
-    for (p = 0; p < vm->npointing; p++)
+    for (int p = 0; p < vm->npointing; p++)
     {
         logger_start_stopwatch( vm->log, "write", true );
 
