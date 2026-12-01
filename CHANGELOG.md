@@ -3,6 +3,40 @@
 <!-- markdownlint-disable MD024 -->
 <!-- The same headings repeat for each release. -->
 
+## Unreleased
+
+### Changed
+
+- The installation instructions in the README and the Installation page now
+  cover both NVIDIA (CUDA) and AMD (HIP) builds, with example cmake commands,
+  and list the environment and cmake variables that locate each dependency
+  (the old `-DCMAKE_CUDA_ARCHITECTURES` example had no effect, and the vdifio
+  variable is `VDIFIO_ROOT_DIR`)
+- The GPU architectures to build for are now chosen with
+  `-DGPU_ARCHITECTURES` (CUDA compute capabilities or HIP `gfx` names). If it
+  is not given, a generic build is made that does not depend on the GPU in the
+  build machine: all major CUDA architectures (cmake >= 3.23), or `gfx90a` and
+  `gfx942` for HIP. This replaces the `native` CUDA architecture and the need
+  to put `--offload-arch` in `CMAKE_CXX_FLAGS`
+- With cmake 3.21 or later, HIP builds compile the GPU sources with cmake's
+  native HIP language (as for CUDA), so only the C compiler needs to be `hipcc`
+  and the flags go in `CMAKE_HIP_FLAGS`. With older cmake, `hipcc` is used as
+  the C++ compiler as before, and `CMAKE_HIP_FLAGS` is passed on to it. In both
+  cases, `hipcc` is found and used automatically unless the compilers are set
+  explicitly, and cmake checks the compilers and stops with a clear message if
+  they are unsuitable
+
+### Removed
+
+- The site-specific `build_nvidia.sh`, `build_hip.sh` and
+  `compile_line_examples.txt` files, whose content is now in the README and the
+  Installation page
+
+### Fixed
+
+- `CMAKE_CUDA_ARCHITECTURES` was ignored, so CUDA builds always used nvcc's
+  default architecture (cmake policy CMP0104 is now set to NEW)
+
 ## v5.7
 
 ### Added

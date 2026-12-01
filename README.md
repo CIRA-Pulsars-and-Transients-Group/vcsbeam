@@ -10,7 +10,45 @@ It consists of
 
 ## Installation
 
-See [the Installation Guide](https://cira-pulsars-and-transients-group.github.io/vcsbeam/installationguide.html)
+VCSBeam is built with cmake, for either NVIDIA (CUDA) or AMD (HIP) GPUs.
+Exactly one of `-DUSE_CUDA=ON` or `-DUSE_HIP=ON` must be given.
+The dependencies are the GPU toolchain, MPI, PAL, cfitsio, psrfits\_utils,
+mwa\_hyperbeam, mwalib and vdifio (and, optionally, xGPU).
+
+For NVIDIA GPUs:
+
+```bash
+mkdir -p build && cd build
+cmake -DUSE_CUDA=ON \
+      -DCMAKE_INSTALL_PREFIX=[target installation directory] \
+      -DHYPERBEAM_HDF5=[path to mwa_full_embedded_element_pattern.h5] \
+      ..
+make
+make install
+```
+
+For AMD GPUs:
+
+```bash
+mkdir -p build && cd build
+cmake -DUSE_HIP=ON \
+      -DCMAKE_C_COMPILER=hipcc -DCMAKE_HIP_FLAGS="-O3 -munsafe-fp-atomics" \
+      -DGPU_ARCHITECTURES=[gfx architecture] \
+      -DCMAKE_INSTALL_PREFIX=[target installation directory] \
+      -DHYPERBEAM_HDF5=[path to mwa_full_embedded_element_pattern.h5] \
+      ..
+make
+make install
+```
+
+The GPU architectures to build for can be chosen with
+`-DGPU_ARCHITECTURES` (e.g. `"80;90"` for CUDA or `gfx90a` for HIP); if it is
+not given, a generic build is made that does not depend on the GPU in the build
+machine.
+See [the Installation
+Guide](https://cira-pulsars-and-transients-group.github.io/vcsbeam/installationguide.html)
+for the full list of dependencies, how to point cmake at them, and more
+detailed build options.
 
 ## Alternatives
 
