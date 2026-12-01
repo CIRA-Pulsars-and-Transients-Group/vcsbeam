@@ -1,11 +1,45 @@
 cmake_minimum_required(VERSION 3.15)
-project(vcsbeam)
+
+# Without this, CMake would ignore CMAKE_CUDA_ARCHITECTURES (policy CMP0104)
+if(POLICY CMP0104)
+    cmake_policy(SET CMP0104 NEW)
+endif()
 
 # Define CMake options to choose the GPU flavour
 # TODO: Is there a way to make sure these are required and mutually exclusive?
 option(USE_CUDA "Compile the code with NVIDIA GPU support." OFF)
 option(USE_HIP "Compile the code with AMD GPU support." OFF)
 option(USE_OPENMP "Compile with OpenMP enabled." ON)
+
+# The C sources include the HIP headers, which only a ROCm (clang-based)
+# compiler can read, and CMake before 3.21 has no HIP language, so the GPU
+# sources must be compiled as C++. In those cases, use hipcc as the C (and C++)
+# compiler, unless the compilers were chosen explicitly. This has to happen
+# before the project is declared, which is when the compilers are determined.
+if(USE_HIP)
+    find_program(VCSBEAM_HIPCC hipcc
+        HINTS ENV ROCM_PATH ENV HIP_PATH /opt/rocm
+        PATH_SUFFIXES bin)
+    if(NOT CMAKE_C_COMPILER AND NOT DEFINED ENV{CC} AND VCSBEAM_HIPCC)
+        set(CMAKE_C_COMPILER "${VCSBEAM_HIPCC}")
+    endif()
+    if(CMAKE_VERSION VERSION_LESS 3.21 AND
+       NOT CMAKE_CXX_COMPILER AND NOT DEFINED ENV{CXX} AND VCSBEAM_HIPCC)
+        set(CMAKE_CXX_COMPILER "${VCSBEAM_HIPCC}")
+    endif()
+endif()
+
+project(vcsbeam)
+
+# The GPU architectures to build for, as a semicolon-separated list. For CUDA,
+# these are compute capabilities (e.g. "80;90"); for HIP, these are gfx names
+# (e.g. "gfx90a;gfx942"). If this is not given, a generic build is made that
+# does not depend on the GPU (if any) in the build machine:
+#   CUDA: all major architectures (CMake >= 3.23; otherwise nvcc's default)
+#   HIP:  gfx90a and gfx942, unless CMAKE_HIP_ARCHITECTURES is set or
+#         --offload-arch is in CMAKE_HIP_FLAGS (CMAKE_CXX_FLAGS without the
+#         HIP language)
+set(GPU_ARCHITECTURES "" CACHE STRING "GPU architectures to build for (default: generic)")
 
 # Find packages needed
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/Modules/")
@@ -20,23 +54,89 @@ find_package(XGPU)
 
 # Enable the support and relevant compiliation flags/config for the selected GPU language
 if(USE_CUDA)
+    # The architectures must be chosen before the CUDA language is enabled
+    if(GPU_ARCHITECTURES)
+        set(CMAKE_CUDA_ARCHITECTURES "${GPU_ARCHITECTURES}")
+    elseif(NOT CMAKE_CUDA_ARCHITECTURES)
+        if(NOT CMAKE_VERSION VERSION_LESS 3.23)
+            set(CMAKE_CUDA_ARCHITECTURES "all-major")
+        endif()
+    endif()
     enable_language(CUDA C CXX)
-    set(CMAKE_CUDA_ARCHITECTURES "native") 
     add_definitions("-D__NVCC__")
     set(GPU_FFTLIB cufft)
     message(STATUS "CUDA generation enabled.")
-    message(NOTICE "Using the available CUDA 'native' architecture.")
+    if(CMAKE_CUDA_ARCHITECTURES)
+        message(NOTICE "Building for CUDA architectures: ${CMAKE_CUDA_ARCHITECTURES}")
+    else()
+        message(NOTICE "Building for the default CUDA architecture of nvcc "
+                "(set GPU_ARCHITECTURES to choose others).")
+    endif()
 elseif(USE_HIP)
-    # NOTE: The enable_language(HIP ...) macro is only available from CMake 3.21.
-    # For versions < 3.21, comment out the enable_language macro and simply
-    # specify the 
-    #     -DCMAKE_CXX_COMPILER=hipcc
-    # as an option when executing cmake on the command line.
-    # enable_language(HIP CXX)
-    # TODO: Revisit this - does the enable_language option really do what we need?
     set(GPU_FFTLIB hipfft)
     add_definitions("-D__HIP_PLATFORM_AMD__ -D__HIPCC__")
     message(STATUS "HIP generation enabled.")
+
+    # Choose the GPU architectures
+    if(GPU_ARCHITECTURES)
+        set(_hip_architectures "${GPU_ARCHITECTURES}")
+    elseif(CMAKE_HIP_ARCHITECTURES)
+        set(_hip_architectures "${CMAKE_HIP_ARCHITECTURES}")
+    elseif(NOT CMAKE_CXX_FLAGS MATCHES "--offload-arch" AND
+           NOT CMAKE_HIP_FLAGS MATCHES "--offload-arch")
+        set(_hip_architectures "gfx90a;gfx942")
+    endif()
+
+    # The C sources include the HIP headers, which only a ROCm (clang-based)
+    # compiler can read (e.g. -DCMAKE_C_COMPILER=hipcc)
+    if(NOT CMAKE_C_COMPILER_ID STREQUAL "Clang")
+        message(WARNING "The C compiler (${CMAKE_C_COMPILER}) is not clang-based. "
+                "The C sources include the HIP headers, so USE_HIP needs "
+                "-DCMAKE_C_COMPILER=[path to hipcc or the ROCm clang].")
+    endif()
+
+    if(NOT CMAKE_VERSION VERSION_LESS 3.21)
+        # Use CMake's native HIP language for the GPU sources (CMake >= 3.21).
+        # The architectures must be chosen before the language is enabled.
+        set(VCSBEAM_HIP_LANGUAGE ON)
+        if(NOT CMAKE_HIP_ARCHITECTURES AND _hip_architectures)
+            set(CMAKE_HIP_ARCHITECTURES "${_hip_architectures}")
+        endif()
+        enable_language(HIP)
+        if(NOT CMAKE_HIP_COMPILER_ID STREQUAL "Clang")
+            message(FATAL_ERROR "The HIP compiler (${CMAKE_HIP_COMPILER}) is not "
+                    "clang-based. Point CMAKE_HIP_COMPILER at the ROCm clang++ "
+                    "or hipcc.")
+        endif()
+        message(STATUS "HIP compiler: ${CMAKE_HIP_COMPILER}")
+        if(CMAKE_HIP_ARCHITECTURES)
+            message(NOTICE "Building for HIP architectures: ${CMAKE_HIP_ARCHITECTURES}")
+        else()
+            message(NOTICE "Using the --offload-arch given in CMAKE_HIP_FLAGS.")
+        endif()
+    else()
+        # Older CMake has no HIP language: the GPU sources are compiled as C++,
+        # so the C++ compiler itself must be hipcc.
+        if(NOT CMAKE_CXX_COMPILER MATCHES "hipcc" AND
+           NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+            message(FATAL_ERROR "Without the HIP language (CMake < 3.21), "
+                    "USE_HIP needs hipcc as the C++ compiler, but hipcc was not "
+                    "found. Set -DCMAKE_CXX_COMPILER=[path to hipcc].")
+        endif()
+        # CMAKE_HIP_FLAGS is only used by the HIP language, so pass it on
+        # (together with the architectures) to the C++ compiler instead
+        if(CMAKE_HIP_FLAGS)
+            string(APPEND CMAKE_CXX_FLAGS " ${CMAKE_HIP_FLAGS}")
+        endif()
+        foreach(_arch IN LISTS _hip_architectures)
+            string(APPEND CMAKE_CXX_FLAGS " --offload-arch=${_arch}")
+        endforeach()
+        if(_hip_architectures)
+            message(NOTICE "Building for HIP architectures: ${_hip_architectures}")
+        else()
+            message(NOTICE "Using the --offload-arch given in CMAKE_CXX_FLAGS.")
+        endif()
+    endif()
 else()
     message(FATAL_ERROR "Either USE_CUDA=ON or USE_HIP=ON must be specified.")
 endif()
@@ -78,6 +178,11 @@ if(USE_CUDA)
     # This sets the .cpp files, containing the kernels, as the targetted source files
     # for the CUDA compiler (rather than the typical .cu extensions).
     set_source_files_properties(${vcsbeam_gpu_sources} PROPERTIES LANGUAGE CUDA)
+endif()
+
+if(VCSBEAM_HIP_LANGUAGE)
+    # Likewise, compile the .cpp files containing the kernels with the HIP compiler.
+    set_source_files_properties(${vcsbeam_gpu_sources} PROPERTIES LANGUAGE HIP)
 endif()
 
 # Generate the core package library
