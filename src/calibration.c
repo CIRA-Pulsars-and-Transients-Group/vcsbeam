@@ -363,9 +363,15 @@ void vmLoadHyperdriveSolution( vcsbeam_context *vm )
     uintptr_t interp_factor = vcs_nchan / nchan;
     snprintf( vm->log_message, sizeof(vm->log_message),
             "Calibration solution: using %ld channels (%d kHz each) for "
-            "coarse channel %d/%d", nchan,
+            "coarse channel [%d/%d]", nchan,
             (int)(vm->cal_metadata->coarse_chan_width_hz / nchan / 1000),
-            coarse_chan_idx, vm->ncoarse_chans );
+            vm->coarse_chan_idx + 1, vm->ncoarse_chans );
+    logger_timed_message( vm->log, vm->log_message );
+    snprintf( vm->log_message, sizeof(vm->log_message),
+            "    Calibration coarse channel %d (receiver channel %lu, %.3f - %.3f MHz)",
+            coarse_chan_idx,
+            (unsigned long)vm->cal_metadata->metafits_coarse_chans[coarse_chan_idx].rec_chan_number,
+            chan_start_hz / 1e6, chan_end_hz / 1e6 );
     logger_timed_message( vm->log, vm->log_message );
     snprintf( vm->log_message, sizeof(vm->log_message),
             "    Calibration solution file: %s", filename );
