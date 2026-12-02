@@ -31,6 +31,13 @@ endif()
 
 project(vcsbeam)
 
+# Without a build type, CMake adds no optimisation flags at all, so default to
+# an optimised build.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING
+        "Choose the type of build (Release, RelWithDebInfo, Debug, ...)" FORCE)
+endif()
+
 # The GPU architectures to build for, as a semicolon-separated list. For CUDA,
 # these are compute capabilities (e.g. "80;90"); for HIP, these are gfx names
 # (e.g. "gfx90a;gfx942"). If this is not given, a generic build is made that
@@ -139,6 +146,30 @@ elseif(USE_HIP)
     endif()
 else()
     message(FATAL_ERROR "Either USE_CUDA=ON or USE_HIP=ON must be specified.")
+endif()
+
+# The optimised build types (Release, RelWithDebInfo and MinSizeRel) normally
+# define NDEBUG, which disables assert(). The assertions here check the command
+# line, so keep them enabled (the optimisation flags are otherwise unchanged).
+# This is done once all of the languages have been enabled.
+string(TOUPPER "${CMAKE_BUILD_TYPE}" _build_type_upper)
+set(_ndebug_removed FALSE)
+foreach(_config RELEASE RELWITHDEBINFO MINSIZEREL)
+    foreach(_lang C CXX CUDA HIP)
+        set(_flags_var CMAKE_${_lang}_FLAGS_${_config})
+        if(DEFINED ${_flags_var} AND ${_flags_var} MATCHES "-DNDEBUG")
+            string(REPLACE "-DNDEBUG" "" _flags "${${_flags_var}}")
+            string(STRIP "${_flags}" _flags)
+            set(${_flags_var} "${_flags}")
+            if(CMAKE_CONFIGURATION_TYPES OR _config STREQUAL _build_type_upper)
+                set(_ndebug_removed TRUE)
+            endif()
+        endif()
+    endforeach()
+endforeach()
+if(_ndebug_removed)
+    message(NOTICE "NOT defining NDEBUG for this ${CMAKE_BUILD_TYPE} build, so "
+            "assert() stays enabled (this differs from CMake's usual flags).")
 endif()
 
 # Set up version number from Git
