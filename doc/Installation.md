@@ -167,8 +167,9 @@ An environment variable takes precedence over the cmake variable.
 Other optional variables can be set:
 
 ```bash
-RUNTIME_DIR  -- Where to install runtime files (e.g. pq_phase_correction.txt)
-USE_OPENMP   -- Build with OpenMP (default: ON)
+RUNTIME_DIR     -- Where to install runtime files (e.g. pq_phase_correction.txt)
+USE_OPENMP      -- Build with OpenMP (default: ON)
+VCSBEAM_VERSION -- The version string (default: from git describe)
 ```
 
 ### Compilation and installation

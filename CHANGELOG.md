@@ -43,6 +43,13 @@
 
 ### Fixed
 
+- `vcsbeam.h` was never installed: its `PUBLIC_HEADER` property was set after
+  `install(TARGETS)` (which reads it) and used a relative path, although the
+  header is generated in the build directory
+- If the version could not be found with `git describe` (no tags, or not a Git
+  checkout), the `VCSBEAM_VERSION` macro was missing from `vcsbeam.h`. It can
+  now be given with `-DVCSBEAM_VERSION=...`, and is `unknown` (with a warning)
+  if it is not available
 - `CMAKE_CUDA_ARCHITECTURES` was ignored, so CUDA builds always used nvcc's
   default architecture (cmake policy CMP0104 is now set to NEW)
 
