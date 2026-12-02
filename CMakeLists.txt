@@ -172,13 +172,24 @@ if(_ndebug_removed)
             "assert() stays enabled (this differs from CMake's usual flags).")
 endif()
 
-# Set up version number from Git
-execute_process(
-  COMMAND bash -c "git describe --tags --long | sed 's/-/./' | sed 's/-g/_/'"
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-  OUTPUT_VARIABLE VCSBEAM_VERSION
-  OUTPUT_STRIP_TRAILING_WHITESPACE
-)
+# Set up version number from Git, unless it was given (with
+# -DVCSBEAM_VERSION=...), e.g. when building from a source archive or with a
+# package manager
+if(NOT VCSBEAM_VERSION)
+    execute_process(
+      COMMAND bash -c "git describe --tags --long | sed 's/-/./' | sed 's/-g/_/'"
+      WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+      OUTPUT_VARIABLE VCSBEAM_VERSION
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET
+    )
+endif()
+# Without a version, the VCSBEAM_VERSION macro would be missing from vcsbeam.h
+if(NOT VCSBEAM_VERSION)
+    set(VCSBEAM_VERSION "unknown")
+    message(WARNING "Could not determine the VCSBeam version from Git (no tags, "
+            "or not a Git checkout). Set it with -DVCSBEAM_VERSION=...")
+endif()
 message(STATUS "VCSBeam ${VCSBEAM_VERSION}")
 
 
@@ -266,17 +277,19 @@ target_link_libraries(vcsbeam
     ${MPI_C_LIBRARIES}
     ${GPU_FFTLIB})
 
+# Add files/directories to build with
+configure_file(include/vcsbeam.h.in ${CMAKE_BINARY_DIR}/vcsbeam.h)
+
+# The header is generated in the build directory, so give its full path. This
+# has to be set before install(TARGETS), which reads it.
+set_target_properties(vcsbeam
+    PROPERTIES PUBLIC_HEADER "${CMAKE_BINARY_DIR}/vcsbeam.h"
+)
+
 # ... And where to install things at the end
 install(TARGETS vcsbeam
     LIBRARY DESTINATION lib
     PUBLIC_HEADER DESTINATION include)
-
-# Add files/directories to build with
-configure_file(include/vcsbeam.h.in ${CMAKE_BINARY_DIR}/vcsbeam.h)
-
-set_target_properties(vcsbeam
-    PROPERTIES PUBLIC_HEADER "vcsbeam.h"
-)
 
 # Add paths to hints for package finding and source compilation/linking
 include_directories("src/")
