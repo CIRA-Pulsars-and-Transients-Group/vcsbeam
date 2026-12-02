@@ -69,7 +69,7 @@ For AMD GPUs:
 ```bash
 mkdir -p build && cd build
 cmake -DUSE_HIP=ON \
-      -DCMAKE_C_COMPILER=hipcc -DCMAKE_HIP_FLAGS="-O3 -munsafe-fp-atomics" \
+      -DCMAKE_C_COMPILER=hipcc -DCMAKE_HIP_FLAGS="-munsafe-fp-atomics" \
       -DGPU_ARCHITECTURES=[gfx architecture] \
       -DCMAKE_INSTALL_PREFIX=[target installation directory] \
       -DHYPERBEAM_HDF5=[path to mwa_full_embedded_element_pattern.h5] \

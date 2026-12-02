@@ -80,7 +80,7 @@ mkdir -p build && cd build
 cmake -DUSE_HIP=ON \
       -DCMAKE_C_COMPILER=hipcc \
       -DCMAKE_C_FLAGS="-I${ROCM_PATH}/include" \
-      -DCMAKE_HIP_FLAGS="-O3 -munsafe-fp-atomics" \
+      -DCMAKE_HIP_FLAGS="-munsafe-fp-atomics" \
       -DGPU_ARCHITECTURES=gfx90a \
       -DCMAKE_INSTALL_PREFIX=[target installation directory] \
       -DHYPERBEAM_HDF5=[path to mwa_full_embedded_element_pattern.h5] \
@@ -96,6 +96,28 @@ With cmake older than 3.21, which has no HIP language, the GPU sources are
 instead compiled as C++, so the C++ compiler must also be `hipcc`.
 It is set automatically in the same way as the C compiler, and
 `CMAKE_HIP_FLAGS` is passed on to it, so the same cmake command works with both.
+
+### Build type
+
+If no `CMAKE_BUILD_TYPE` is given, an optimised `Release` build is made (`-O3`
+for the C, C++, CUDA and HIP code).
+Choose another build type with, e.g., `-DCMAKE_BUILD_TYPE=Debug` or
+`-DCMAKE_BUILD_TYPE=RelWithDebInfo`.
+
+cmake normally adds `-DNDEBUG` to the `Release`, `RelWithDebInfo` and
+`MinSizeRel` build types, which disables `assert()`.
+Because some of the checks of the command-line options are assertions, VCSBeam
+removes `-DNDEBUG` from those three build types, so the assertions stay
+enabled; the other flags are unchanged.
+cmake prints a message saying so when it does this.
+
+No CPU-specific optimisation is requested by default, so the build runs on any
+CPU of the same architecture as the build machine.
+If the code will run on the CPU that it is built on, flags such as
+`-march=native` can be passed with `-DCMAKE_C_FLAGS="-march=native"` (and, for
+CUDA, `-DCMAKE_CUDA_FLAGS="-Xcompiler -march=native"`).
+This is not recommended if the build machine (e.g. a login node) has a
+different CPU from the machine that runs the code.
 
 ### Choosing the GPU architectures {#installationgpuarch}
 
