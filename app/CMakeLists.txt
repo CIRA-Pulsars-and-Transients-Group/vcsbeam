@@ -1,5 +1,6 @@
 # Fine PFB Offline
-# (Depends only on CUDA and MWALIB, which are global dependencies)
+# (Depends only on the GPU toolchain (CUDA or HIP) and MWALIB, which are global
+# dependencies)
 add_executable(fine_pfb_offline fine_pfb_offline.c)
 target_link_libraries(fine_pfb_offline vcsbeam)
 target_include_directories(fine_pfb_offline PUBLIC ${CMAKE_BINARY_DIR})
