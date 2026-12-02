@@ -31,8 +31,8 @@ The following applications are built along with the library:
 - [`mwa_track_primary_beam_response`][track]: calculates the MWA primary beam
   response (and, optionally, the array factor) towards a target over time and
   frequency
-- `offline_correlator`: correlates legacy VCS data with xGPU (only built if
-  xGPU is found; stale and not actively used)
+- `offline_correlator`: correlates legacy VCS data with xGPU (only built for
+  NVIDIA GPUs, and only if xGPU is found; stale and not actively used)
 
 Each application's options, and examples of their use, are given in
 [the documentation][docs].

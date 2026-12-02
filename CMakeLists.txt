@@ -250,7 +250,6 @@ target_include_directories(vcsbeam PUBLIC
     ${VDIFIO_INCLUDE_DIR}
     ${CFITSIO_INCLUDE_DIR}
     ${PAL_INCLUDE_DIR}
-    ${CUDA_INCLUDE_DIRS}
     ${HYPERBEAM_INCLUDE_DIR}
     ${MWALIB_INCLUDE_DIR}
     ${MPI_INCLUDE_PATH}
@@ -285,7 +284,8 @@ include_directories("src/")
 add_subdirectory(app)
 add_subdirectory(utils)
 
-if(XGPU_FOUND AND CFITSIO_FOUND)
+# xGPU is a CUDA library, so the offline correlator is only built for NVIDIA GPUs
+if(USE_CUDA AND XGPU_FOUND AND CFITSIO_FOUND)
     add_subdirectory(offline_correlator)
 endif()
 

@@ -32,6 +32,9 @@
   `Release`, `RelWithDebInfo` and `MinSizeRel` flags, so the `assert()` checks
   remain enabled, and cmake prints a message saying that this was done
 
+- The offline correlator is only built for NVIDIA GPUs (`USE_CUDA`), since xGPU
+  is a CUDA library
+
 ### Removed
 
 - The site-specific `build_nvidia.sh`, `build_hip.sh` and

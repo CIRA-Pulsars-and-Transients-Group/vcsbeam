@@ -31,7 +31,7 @@ Exactly one of the two must be chosen when configuring the build (see
 - [mwalib](https://github.com/MWATelescope/mwalib)
 - [vdifio](https://github.com/demorest/vdifio)
 - [xGPU](https://github.com/GPU-correlators/xGPU) (optional; only needed for
-  the offline correlator)
+  the offline correlator, which is only built for NVIDIA GPUs)
 
 ### Observations with more than 128 tiles
 
