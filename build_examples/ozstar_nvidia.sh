@@ -45,10 +45,13 @@ SOFTWARE="${ROOT}/software"
 MODULEFILES="${ROOT}/modulefiles"
 
 # The system modules (EDIT if the names differ)
+GCC_MODULE="gcc/14.2.0"
+CUDA_MODULE="cuda/12.8.0"
+MPI_MODULE="openmpi/5.0.7"
 SYSTEM_MODULES=(
-    gcc/14.2.0
-    cuda/12.8.0
-    openmpi/5.0.7
+    "${GCC_MODULE}"
+    "${CUDA_MODULE}"
+    "${MPI_MODULE}"
     cmake/3.31.3
     git/2.49.0
     autotools/20240712
@@ -119,10 +122,13 @@ mark_installed() {
     fi
 }
 
-# Write an Lmod modulefile for a package: write_modulefile NAME VERSION [EXTRA LUA...]
+# Write an Lmod modulefile for a package:
+#     write_modulefile NAME VERSION "DEPENDENCY MODULES" [EXTRA LUA...]
+# The dependency modules (the system modules and the other packages that it was
+# built against, e.g. "gcc/14.2.0 erfa/2.0.1") are loaded along with the package.
 write_modulefile() {
-    local name="$1" version="$2"
-    shift 2
+    local name="$1" version="$2" deps="$3"
+    shift 3
     local prefix file
     prefix="$(prefix_of "${name}" "${version}")"
     file="${MODULEFILES}/${name}/${version}.lua"
@@ -132,8 +138,14 @@ write_modulefile() {
     fi
     mkdir -p "$(dirname "${file}")"
     {
-        echo "whatis(\"${name} ${version}\")"
+        echo "local pkgName = \"${name}\""
+        echo "local version = \"${version}\""
         echo "local base = \"${prefix}\""
+        echo "whatis(pkgName .. \" \" .. version)"
+        local dep
+        for dep in ${deps}; do
+            echo "depends_on(\"${dep}\")"
+        done
         echo "if isDir(pathJoin(base, \"bin\")) then prepend_path(\"PATH\", pathJoin(base, \"bin\")) end"
         echo "if isDir(pathJoin(base, \"lib\")) then"
         echo "    prepend_path(\"LD_LIBRARY_PATH\", pathJoin(base, \"lib\"))"
@@ -349,16 +361,19 @@ build_vcsbeam() {
 # The modulefile for a package, after it has been built
 modulefile_for() {
     case "$1" in
-        erfa) write_modulefile erfa "${ERFA_VERSION}" ;;
-        pal) write_modulefile pal "${PAL_VERSION}" ;;
-        cfitsio) write_modulefile cfitsio "${CFITSIO_VERSION}" ;;
-        psrfits-utils) write_modulefile psrfits-utils "${PSRFITS_UTILS_VERSION}" ;;
-        vdifio) write_modulefile vdifio "${VDIFIO_VERSION}" ;;
-        mwalib) write_modulefile mwalib "${MWALIB_VERSION}" ;;
-        hyperbeam) write_modulefile hyperbeam "${HYPERBEAM_VERSION}" ;;
+        erfa) write_modulefile erfa "${ERFA_VERSION}" "${GCC_MODULE}" ;;
+        pal) write_modulefile pal "${PAL_VERSION}" \
+                "${GCC_MODULE} erfa/${ERFA_VERSION}" ;;
+        cfitsio) write_modulefile cfitsio "${CFITSIO_VERSION}" "${GCC_MODULE}" ;;
+        psrfits-utils) write_modulefile psrfits-utils "${PSRFITS_UTILS_VERSION}" \
+                "${GCC_MODULE} cfitsio/${CFITSIO_VERSION}" ;;
+        vdifio) write_modulefile vdifio "${VDIFIO_VERSION}" "${GCC_MODULE}" ;;
+        mwalib) write_modulefile mwalib "${MWALIB_VERSION}" "${GCC_MODULE}" ;;
+        hyperbeam) write_modulefile hyperbeam "${HYPERBEAM_VERSION}" \
+                "${GCC_MODULE} ${CUDA_MODULE}" ;;
         vcsbeam)
             write_modulefile vcsbeam "${VCSBEAM_VERSION}" \
-                "depends_on(\"gcc/14.2.0\", \"cuda/12.8.0\", \"openmpi/5.0.7\")" \
+                "${GCC_MODULE} ${CUDA_MODULE} ${MPI_MODULE} pal/${PAL_VERSION} cfitsio/${CFITSIO_VERSION} psrfits-utils/${PSRFITS_UTILS_VERSION} vdifio/${VDIFIO_VERSION} mwalib/${MWALIB_VERSION} hyperbeam/${HYPERBEAM_VERSION}" \
                 "setenv(\"VCSBEAM_ROOT\", base)"
             ;;
     esac
