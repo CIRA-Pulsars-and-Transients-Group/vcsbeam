@@ -16,6 +16,7 @@ VCSBeam can be built for NVIDIA GPUs (with CUDA) or for AMD GPUs (with HIP).
 Exactly one of the two must be chosen when configuring the build (see
 [Compiling](@ref installationcompiling) below).
 
+- [cmake](https://cmake.org/) 3.28 or later
 - A GPU toolchain (required), one of:
   - [CUDA](https://developer.nvidia.com/cuda-toolkit) for NVIDIA GPUs, which
     provides cuFFT
@@ -67,8 +68,7 @@ to build for specific GPUs.
 
 ### AMD (HIP)
 
-With cmake 3.21 or later, the GPU sources are compiled with cmake's native HIP
-language.
+The GPU sources are compiled with cmake's native HIP language.
 The C sources also include the HIP headers, so the C compiler must be a ROCm
 (clang-based) compiler such as `hipcc`.
 If `hipcc` is in your `PATH` (or in `ROCM_PATH`, `HIP_PATH` or `/opt/rocm`), it
@@ -91,11 +91,6 @@ The `-munsafe-fp-atomics` flag allows the faster floating-point atomic
 instructions on AMD GPUs.
 If cmake cannot find the HIP compiler, give it with
 `-DCMAKE_HIP_COMPILER=[path to hipcc or the ROCm clang++]`.
-
-With cmake older than 3.21, which has no HIP language, the GPU sources are
-instead compiled as C++, so the C++ compiler must also be `hipcc`.
-It is set automatically in the same way as the C compiler, and
-`CMAKE_HIP_FLAGS` is passed on to it, so the same cmake command works with both.
 
 ### Build type
 
@@ -132,13 +127,11 @@ If it is not given, a generic build is made that does not depend on the GPU (if
 any) in the build machine, so the code can be built on a login node and run
 elsewhere:
 
-- For CUDA, all major architectures are built (this needs cmake 3.23 or later;
-  with older versions nvcc's default architecture is used).
+- For CUDA, all major architectures are built.
   `-DCMAKE_CUDA_ARCHITECTURES` is also honoured.
 - For HIP, `gfx90a` (MI200 series) and `gfx942` (MI300 series) are built. If
   `CMAKE_HIP_ARCHITECTURES` is set, or `--offload-arch` is already in
-  `CMAKE_HIP_FLAGS` (or `CMAKE_CXX_FLAGS` without the HIP language), that is
-  used instead.
+  `CMAKE_HIP_FLAGS`, that is used instead.
 
 A generic build takes longer to compile than a build for one architecture.
 

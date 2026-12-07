@@ -12,19 +12,18 @@
   and list the environment and cmake variables that locate each dependency
   (the old `-DCMAKE_CUDA_ARCHITECTURES` example had no effect, and the vdifio
   variable is `VDIFIO_ROOT_DIR`)
+- cmake 3.28 or later is now required, instead of 3.15
 - The GPU architectures to build for are now chosen with
   `-DGPU_ARCHITECTURES` (CUDA compute capabilities or HIP `gfx` names). If it
   is not given, a generic build is made that does not depend on the GPU in the
-  build machine: all major CUDA architectures (cmake >= 3.23), or `gfx90a` and
-  `gfx942` for HIP. This replaces the `native` CUDA architecture and the need
+  build machine: all major CUDA architectures, or `gfx90a` and `gfx942` for
+  HIP. This replaces the `native` CUDA architecture and the need
   to put `--offload-arch` in `CMAKE_CXX_FLAGS`
-- With cmake 3.21 or later, HIP builds compile the GPU sources with cmake's
-  native HIP language (as for CUDA), so only the C compiler needs to be `hipcc`
-  and the flags go in `CMAKE_HIP_FLAGS`. With older cmake, `hipcc` is used as
-  the C++ compiler as before, and `CMAKE_HIP_FLAGS` is passed on to it. In both
-  cases, `hipcc` is found and used automatically unless the compilers are set
-  explicitly, and cmake checks the compilers and stops with a clear message if
-  they are unsuitable
+- HIP builds now compile the GPU sources with cmake's native HIP language (as
+  for CUDA), so only the C compiler needs to be `hipcc` and the flags go in
+  `CMAKE_HIP_FLAGS`. `hipcc` is found and used as the C compiler automatically
+  unless the compilers are set explicitly, and cmake checks the compilers and
+  stops with a clear message if they are unsuitable
 
 - Builds are now optimised by default: without a `CMAKE_BUILD_TYPE`, a
   `Release` build (`-O3`) is made, where previously no optimisation flags were
@@ -51,7 +50,7 @@
   now be given with `-DVCSBEAM_VERSION=...`, and is `unknown` (with a warning)
   if it is not available
 - `CMAKE_CUDA_ARCHITECTURES` was ignored, so CUDA builds always used nvcc's
-  default architecture (cmake policy CMP0104 is now set to NEW)
+  default architecture (the cmake policy that enables it, CMP0104, was not set)
 
 ## v5.7
 

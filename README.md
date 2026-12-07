@@ -47,7 +47,8 @@ Each application's options, and examples of their use, are given in
 
 ## Installation
 
-VCSBeam is built with cmake, for either NVIDIA (CUDA) or AMD (HIP) GPUs.
+VCSBeam is built with cmake (3.28 or later), for either NVIDIA (CUDA) or AMD
+(HIP) GPUs.
 Exactly one of `-DUSE_CUDA=ON` or `-DUSE_HIP=ON` must be given.
 The dependencies are the GPU toolchain, MPI, PAL, cfitsio, psrfits\_utils,
 mwa\_hyperbeam, mwalib and vdifio (and, optionally, xGPU).
