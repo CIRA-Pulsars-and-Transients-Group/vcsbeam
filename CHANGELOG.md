@@ -5,6 +5,12 @@
 
 ## Unreleased
 
+### Added
+
+- Example build scripts in `build_examples/` for the AMD GPUs on Setonix (using
+  the installed modules) and the NVIDIA GPUs on OzSTAR (building the
+  dependencies from source, with Lmod modulefiles)
+
 ### Changed
 
 - The installation instructions in the README and the Installation page now

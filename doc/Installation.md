@@ -135,6 +135,20 @@ elsewhere:
 
 A generic build takes longer to compile than a build for one architecture.
 
+### Example build scripts
+
+The `build_examples/` directory of the source contains complete build scripts
+that can be adapted to other systems:
+
+- `setonix_amd.sh` builds VCSBeam for the AMD MI250X GPUs on Setonix, using the
+  modules installed there (the same versions as the Spack recipe).
+- `ozstar_nvidia.sh` builds VCSBeam for the NVIDIA A100 GPUs on OzSTAR. It also
+  builds all of the dependencies from source, into their own set of Lmod
+  modules.
+
+The settings that can be changed are described at the top of each script, and
+setting `DRY_RUN` prints the commands without running them.
+
 ### Dependencies in non-standard locations
 
 The HYPERBEAM\_HDF5 file can be supplied upon request, if it is not provided as

@@ -79,6 +79,11 @@ make
 make install
 ```
 
+Complete example build scripts are in [`build_examples/`](build_examples/): one
+for the AMD GPUs on Setonix (using the installed modules), and one for the
+NVIDIA GPUs on OzSTAR (building all of the dependencies from source). See the
+[installation guide][install] for the full details.
+
 The GPU architectures to build for can be chosen with
 `-DGPU_ARCHITECTURES` (e.g. `"80;90"` for CUDA or `gfx90a` for HIP); if it is
 not given, a generic build is made that does not depend on the GPU in the build
