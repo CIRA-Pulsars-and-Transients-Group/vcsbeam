@@ -3,7 +3,7 @@
 <!-- markdownlint-disable MD024 -->
 <!-- The same headings repeat for each release. -->
 
-## Unreleased
+## v5.8
 
 ### Added
 
@@ -30,13 +30,11 @@
   `CMAKE_HIP_FLAGS`. `hipcc` is found and used as the C compiler automatically
   unless the compilers are set explicitly, and cmake checks the compilers and
   stops with a clear message if they are unsuitable
-
 - Builds are now optimised by default: without a `CMAKE_BUILD_TYPE`, a
   `Release` build (`-O3`) is made, where previously no optimisation flags were
   used at all unless they were passed explicitly. `-DNDEBUG` is removed from the
   `Release`, `RelWithDebInfo` and `MinSizeRel` flags, so the `assert()` checks
   remain enabled, and cmake prints a message saying that this was done
-
 - The offline correlator is only built for NVIDIA GPUs (`USE_CUDA`), since xGPU
   is a CUDA library
 
