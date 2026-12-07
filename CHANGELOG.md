@@ -3,6 +3,59 @@
 <!-- markdownlint-disable MD024 -->
 <!-- The same headings repeat for each release. -->
 
+## v5.8
+
+### Added
+
+- Example build scripts in `build_examples/` for the AMD GPUs on Setonix (using
+  the installed modules) and the NVIDIA GPUs on OzSTAR (building the
+  dependencies from source, with Lmod modulefiles)
+
+### Changed
+
+- The installation instructions in the README and the Installation page now
+  cover both NVIDIA (CUDA) and AMD (HIP) builds, with example cmake commands,
+  and list the environment and cmake variables that locate each dependency
+  (the old `-DCMAKE_CUDA_ARCHITECTURES` example had no effect, and the vdifio
+  variable is `VDIFIO_ROOT_DIR`)
+- cmake 3.28 or later is now required, instead of 3.15
+- The GPU architectures to build for are now chosen with
+  `-DGPU_ARCHITECTURES` (CUDA compute capabilities or HIP `gfx` names). If it
+  is not given, a generic build is made that does not depend on the GPU in the
+  build machine: all major CUDA architectures, or `gfx90a` and `gfx942` for
+  HIP. This replaces the `native` CUDA architecture and the need
+  to put `--offload-arch` in `CMAKE_CXX_FLAGS`
+- HIP builds now compile the GPU sources with cmake's native HIP language (as
+  for CUDA), so only the C compiler needs to be `hipcc` and the flags go in
+  `CMAKE_HIP_FLAGS`. `hipcc` is found and used as the C compiler automatically
+  unless the compilers are set explicitly, and cmake checks the compilers and
+  stops with a clear message if they are unsuitable
+- Builds are now optimised by default: without a `CMAKE_BUILD_TYPE`, a
+  `Release` build (`-O3`) is made, where previously no optimisation flags were
+  used at all unless they were passed explicitly. `-DNDEBUG` is removed from the
+  `Release`, `RelWithDebInfo` and `MinSizeRel` flags, so the `assert()` checks
+  remain enabled, and cmake prints a message saying that this was done
+- The offline correlator is only built for NVIDIA GPUs (`USE_CUDA`), since xGPU
+  is a CUDA library
+
+### Removed
+
+- The site-specific `build_nvidia.sh`, `build_hip.sh` and
+  `compile_line_examples.txt` files, whose content is now in the README and the
+  Installation page
+
+### Fixed
+
+- `vcsbeam.h` was never installed: its `PUBLIC_HEADER` property was set after
+  `install(TARGETS)` (which reads it) and used a relative path, although the
+  header is generated in the build directory
+- If the version could not be found with `git describe` (no tags, or not a Git
+  checkout), the `VCSBEAM_VERSION` macro was missing from `vcsbeam.h`. It can
+  now be given with `-DVCSBEAM_VERSION=...`, and is `unknown` (with a warning)
+  if it is not available
+- `CMAKE_CUDA_ARCHITECTURES` was ignored, so CUDA builds always used nvcc's
+  default architecture (the cmake policy that enables it, CMP0104, was not set)
+
 ## v5.7
 
 ### Added
